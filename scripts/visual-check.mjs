@@ -113,10 +113,15 @@ async function checkContactSubmission(page) {
   await page.locator('#contactSubmit').click();
   await expectText(page,'#contactStatus','did not confirm');
   assert.ok(await page.locator('#contactSubmit').isEnabled());
-  assert.equal(await page.locator('#miffyDeliveryCard').count(),0);
+  assert.equal(await page.locator('#deliveryCard').count(),0);
   await page.locator('#contactSubmit').click();
-  await page.locator('#miffyDeliveryCard').waitFor({state:'visible'});
+  const confirmation = page.locator('#deliveryCard');
+  await confirmation.waitFor({state:'visible'});
+  assert.ok(await confirmation.getByRole('heading').isVisible());
   assert.equal(submissions,2);
+  await confirmation.getByRole('button', { name: 'Send another note' }).click();
+  assert.ok(await focused(page, '#contactName'));
+  assert.equal(await page.locator('#contactMessage').inputValue(), '');
 }
 
 async function withPage(name, options, run) {
@@ -146,8 +151,10 @@ try {
     const { name, width, height } = viewport;
     await withPage(name, { viewport: { width, height }, hasTouch: width < 761 }, async page => {
       assert.ok(await page.locator('#heroTitle').isVisible(), 'hero is missing');
-      const heroSize = await page.locator('#heroTitle').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-      assert.ok(heroSize <= 94, `hero headline escaped its 94px cap: ${heroSize}px`);
+      assert.equal(await page.locator('#experience + #expertise').count(), 1, 'expertise should follow work history');
+      await page.evaluate(() => { document.activeElement.blur(); window.scrollTo({top:0, behavior:'instant'}); });
+      const headlineFits = await page.locator('#heroTitle').evaluate(el => el.scrollWidth <= el.clientWidth + 1);
+      assert.ok(headlineFits, 'hero headline exceeds its column');
       for (const id of ['about', 'expertise', 'experience', 'credentials', 'contact']) {
         assert.ok(await page.locator(`#${id}`).isVisible(), `${id} section is missing`);
       }
@@ -160,19 +167,43 @@ try {
       await noOverflow(page, 'expanded expertise');
       await disclosure.locator('summary').click();
       await checkRemovedPlayground(page);
-      await page.locator('#careerNext').click();
-      assert.equal(await page.locator('#careerTab1').getAttribute('aria-selected'),'true');
+      assert.equal(await page.locator('.work-row').count(), 3);
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
       await page.locator('#themeToggle').click();
       assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-      for (const [index, color] of ['rgb(52, 70, 61)', 'rgb(57, 68, 56)', 'rgb(61, 72, 67)'].entries()) {
-        await page.locator('#careerTab'+index).click();
-        assert.equal(await page.locator('#careerPanel'+index+' .career-art').evaluate(el=>getComputedStyle(el).backgroundColor),color);
-      }
+      await noOverflow(page, 'dark theme');
+      await page.reload({ waitUntil: 'networkidle' });
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
       await page.locator('#themeToggle').click();
       await checkContactMarkup(page);
       await capturePage(page, name);
     });
   }
+
+  await withPage('type-field', { viewport: { width: 1280, height: 800 } }, async page => {
+    const canvas = page.locator('.type-field canvas');
+    const snapshot = () => canvas.evaluate(element => element.toDataURL());
+    const resting = await snapshot();
+    const point = await canvas.evaluate(el => {
+      const ctx = el.getContext('2d');
+      const { width, height } = el;
+      const pixels = ctx.getImageData(0, 0, width, height).data;
+      const y = Math.floor(height / 2);
+      for (let x = Math.floor(width / 3); x < width; x++) {
+        if (pixels[(y * width + x) * 4 + 3] > 100) {
+          return { x: x * el.clientWidth / width, y: y * el.clientHeight / height };
+        }
+      }
+      throw new Error('No visible lettering in masthead');
+    });
+    await canvas.hover({ position: point, force: true });
+    await page.waitForFunction(before => document.querySelector('.type-field canvas').toDataURL() !== before, resting);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(before => document.querySelector('.type-field canvas').toDataURL() === before, resting);
+    await page.mouse.move(640, 320);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await snapshot(), resting, 'reduced motion should keep the type field still');
+  });
 
   await withPage('reduced-motion', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, async page => {
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
@@ -220,5 +251,5 @@ if (failures.length) {
   console.error(`VISUAL CHECK FAILED:\n - ${failures.join('\n - ')}`);
   process.exitCode = 1;
 } else {
-  console.log('Visual and interaction checks passed at all five widths, with reduced motion and without JavaScript.');
+  console.log('Visual and interaction checks passed at all six widths, with reduced motion and without JavaScript.');
 }

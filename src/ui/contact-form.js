@@ -1,15 +1,4 @@
-/**
- * In-Page Form Delivery with Miffy Paper Airplane Express & Celebration Animation.
- * Submits asynchronously via FormSubmit's AJAX endpoint with _captcha=false,
- * keeping the visitor on-site without any disruptive redirects or third-party CAPTCHA pages.
- * Celebrates only an explicitly successful response. A failed or uncertain
- * delivery leaves the visitor's note intact and offers retry.
- */
-import { drawMiffy, miffyIcon, outlined } from './miffy-shape.js';
-
-// Miffy carrying the letter, standing on the shadow at the foot of the 200 × 200 card art.
-const courier = drawMiffy(100, 82, 0.72);
-
+// Only show a confirmation when the delivery service explicitly accepts the message.
 export function initContactForm() {
   const form = document.getElementById('contactForm');
   if (!form) return;
@@ -33,7 +22,7 @@ export function initContactForm() {
     submit.disabled = false;
     form.removeAttribute('aria-busy');
     form.classList.remove('is-delivered');
-    const existingCard = form.querySelector('#miffyDeliveryCard');
+    const existingCard = form.querySelector('#deliveryCard');
     if (existingCard) existingCard.remove();
     submitLabel.textContent = 'Send message';
     status.replaceChildren();
@@ -41,96 +30,34 @@ export function initContactForm() {
 
   function showDeliveryFailure(message) {
     form.classList.remove('is-delivered');
-    form.querySelector('#miffyDeliveryCard')?.remove();
+    form.querySelector('#deliveryCard')?.remove();
     status.textContent = message;
     submitLabel.textContent = 'Try again';
   }
 
-  function showDeliveryCelebration() {
+  function showDeliveryConfirmation() {
     const restoreFormFocus = form.contains(document.activeElement);
-    const existingCard = form.querySelector('#miffyDeliveryCard');
+    const existingCard = form.querySelector('#deliveryCard');
     if (existingCard) existingCard.remove();
 
     form.classList.add('is-delivered');
 
     const card = document.createElement('div');
-    card.className = 'miffy-delivery-card';
-    card.id = 'miffyDeliveryCard';
+    card.className = 'delivery-card';
+    card.id = 'deliveryCard';
     card.setAttribute('role', 'status');
     card.setAttribute('aria-live', 'polite');
 
     card.innerHTML = `
-      <div class="miffy-delivery-card__inner">
-        <div class="miffy-delivery-card__postage">
-          <span class="miffy-postage-stamp">
-            <span class="miffy-postage-stamp__icon" aria-hidden="true">${miffyIcon()}</span>
-            <span class="miffy-postage-stamp__txt">MIFFY AIR EXPRESS<br>SPECIAL DISPATCH</span>
-          </span>
-          <span class="miffy-delivery-card__tag">PARCEL SENT ✓</span>
-        </div>
-
-        <!-- Miffy Delivery Celebration Avatar -->
-        <div class="miffy-delivery-card__illustration" aria-hidden="true">
-          <svg class="miffy-delivery-svg" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Floating hearts & sparkles -->
-            <g class="miffy-floating-sparkles">
-              <path d="M40 70 L40 82 M34 76 L46 76" stroke="#ffbe00" stroke-width="2.5" />
-              <path d="M162 65 L162 77 M156 71 L168 71" stroke="#ffbe00" stroke-width="2.5" />
-              <path d="M152 136 C147 126 162 116 167 126 C172 116 187 126 182 136 C172 151 167 156 167 156 C167 156 162 151 152 136 Z" fill="#de2b18" stroke="#de2b18" stroke-width="1.5" />
-              <circle cx="34" cy="130" r="3" fill="#ffbe00" stroke="none" />
-            </g>
-
-            <!-- Mini Paper Plane Soaring -->
-            <g class="miffy-delivery-plane">
-              <path d="M25 45 L65 30 L45 60 L40 48 Z" fill="#fafaf6" stroke="#101010" stroke-width="2.5" />
-              <path d="M40 48 L65 30" stroke="#101010" stroke-width="2" />
-            </g>
-
-            <!-- Miffy Character with Letter (shapes in miffy-shape.js) -->
-            <g class="miffy-delivery-character">
-              <ellipse cx="100" cy="186" rx="36" ry="4" fill="#101010" stroke="none" opacity="0.12" />
-              <path d="${courier.footLeft}" fill="#fafaf6" />
-              <path d="${courier.footRight}" fill="#fafaf6" />
-              <!-- Dress with reactive theme color -->
-              <path class="miffy-delivery-dress" d="${courier.dress}" fill="var(--miffy-dress-color, #101010)" />
-              <!-- Letter with wax seal -->
-              <g class="miffy-delivery-letter">
-                <rect x="87" y="145" width="26" height="18" rx="2" fill="#fafaf6" stroke="#101010" stroke-width="2.5" />
-                <path d="M87 145 L100 155 L113 145" stroke="#101010" stroke-width="2" />
-                <circle cx="100" cy="155" r="2.6" fill="#de2b18" stroke="none" />
-              </g>
-              <!-- Arms holding the envelope -->
-              <path class="miffy-delivery-arms" d="${courier.armsHolding}" fill="#fafaf6" />
-              <!-- Head -->
-              <g class="miffy-delivery-head">
-                ${outlined(courier.head, 3.5, 'fill="#fafaf6"')}
-                ${courier.eyes
-                  .map((e) => `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="#101010" stroke="none" />`)
-                  .join('')}
-                <path d="${courier.mouth}" stroke="#101010" stroke-width="2.2" />
-              </g>
-            </g>
-          </svg>
-        </div>
-
-        <div class="miffy-delivery-card__content">
-          <h3>Thanks for the note.</h3>
-          <p class="miffy-delivery-card__desc">
-            Your message was accepted by the delivery service. Thanks for getting in touch!
-          </p>
-          <div class="miffy-delivery-card__actions">
-            <button type="button" class="miffy-delivery-btn" id="miffySendAnother">
-              <span>Send another note ✉️</span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <h3>Thanks for the note.</h3>
+      <p>Your message was accepted by the delivery service.</p>
+      <button type="button" class="primary-link" id="sendAnother">Send another note</button>
     `;
 
     form.appendChild(card);
-    if (restoreFormFocus) card.querySelector('#miffySendAnother')?.focus({ preventScroll: true });
+    if (restoreFormFocus) card.querySelector('#sendAnother')?.focus({ preventScroll: true });
 
-    card.querySelector('#miffySendAnother')?.addEventListener('click', () => {
+    card.querySelector('#sendAnother')?.addEventListener('click', () => {
       form.reset();
       restore();
       nameInput.focus();
@@ -209,7 +136,7 @@ export function initContactForm() {
       if (requestId !== requestSequence) return;
       if (response.ok && (data?.success === 'true' || data?.success === true)) {
         status.textContent = 'Your message was accepted by the delivery service.';
-        showDeliveryCelebration();
+        showDeliveryConfirmation();
       } else if (typeof data?.message === 'string' && /activat/i.test(data.message)) {
         showDeliveryFailure(
           'The contact form is temporarily unavailable. Your message has not been confirmed. Your note is still here; please try again later.'

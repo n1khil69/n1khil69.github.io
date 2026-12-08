@@ -1,13 +1,9 @@
 # Nikhil Sharma — Identity, by design
 
-Personal portfolio of Nikhil Sharma, Senior Associate, Cyber Identity at PwC
-Acceleration Centers and Saviynt Certified Advanced IGA Professional.
+Personal portfolio of Nikhil Sharma, Senior Associate, Identity and Access Management at PwC
+Acceleration Center India and Saviynt Certified Advanced IGA Professional.
 
-An editorial layout inspired by [Mijobello](https://mijobello.com/) pairs sage
-green and burgundy, oversized lowercase typography, thin grid lines, and original
-Miffy illustrations. Career tabs, live world clocks, and a persistent light/dark
-theme complement the Miffy illustrations. The layout uses native scrolling
-and respects reduced-motion preferences.
+The profile includes a chronological work history, expertise, credentials, and a contact form.
 
 ## Develop
 
@@ -18,25 +14,23 @@ npm ci
 npm run dev      # http://localhost:5173
 npm run build    # production output in dist/
 npm run preview  # preview the production build
-npm run og       # regenerate the monochrome social card and icons
-node scripts/make-editorial-art.mjs # regenerate the local SVG illustrations
+npm run og       # regenerate the social card and icons
 ```
 
 The browser entry uses vanilla HTML, CSS, and JavaScript with no third-party
 runtime libraries. Vite handles development and production builds. Google Fonts
-provides Space Grotesk, Instrument Serif, and JetBrains Mono with system fallbacks.
+provides Barlow Condensed, DM Sans, and IBM Plex Mono with system fallbacks.
 
 ## Interactions
 
-- Browse career entries with tabs, previous/next buttons, or arrow keys.
+- Expand work history entries to read about each role.
 - Expand expertise with native disclosure controls.
 - Switch between light and dark themes; the preference is saved when storage is available.
 - Open the navigation dialog; Escape dismisses it.
 - Send a message through the contact form.
 
-The Miffy playground, hunt, roaming character, and related controls have been removed.
-Static illustrations remain. Old playground bookmarks redirect to the introduction.
-Dark experience artwork uses coordinated forest, moss, and slate green surfaces.
+Old playground bookmarks redirect to About. Earlier interaction modules are
+retained for the state regression tests and are outside the production build.
 
 ## Contact form setup
 
@@ -68,8 +62,8 @@ runs `.github/workflows/deploy.yml` and publishes `dist/` to GitHub Pages.
 
 The manual **Visual Check** workflow builds the site, runs
 `scripts/visual-check.mjs`, and uploads screenshots. It checks widths of 320,
-390, 768, 1280, and 1920 pixels, horizontal overflow, runtime errors, navigation,
-keyboard operation, removal of playground controls, dark artwork, contact form
+390, 768, 1280, 1920, and 2560 pixels, horizontal overflow, runtime errors,
+navigation, keyboard operation, theme persistence, artwork loading, contact form
 validation and mocked submission, and reduced motion.
 It requires access to the Playwright Chromium download service.
 
@@ -88,12 +82,10 @@ use its output or a workflow run to confirm the result.
 
 ## Source map
 
-- `index.html`: profile content, semantic sections, disclosures, dialog, Miffy scene.
-- `styles.css`: sage/burgundy tokens, typography, responsive layout, motion, print.
-- `src/main.js`: navigation, career tabs, themes, world clocks, and Miffy integrations.
-- `src/redesign.css`: component integration with the editorial design.
-- `scripts/make-editorial-art.mjs`: generates the original local SVG illustrations.
-- `src/ui/miffy-shape.js`: Miffy drawn after Dick Bruna, shared by every Miffy on the site.
+- `index.html`: profile content, semantic sections, disclosures, and dialog.
+- `styles.css`: shared theme tokens, typography, buttons, motion, and 404 styles.
+- `src/main.js`: navigation, themes, and legacy redirects.
+- `src/portfolio.css`: responsive sections and print rules.
 - `src/ui/contact-form.js`: confirmed provider success, retry, and in-form failure recovery.
 - `public/`: social card, icons, manifest, robots, and sitemap.
 

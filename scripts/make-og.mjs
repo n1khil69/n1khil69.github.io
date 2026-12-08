@@ -1,51 +1,27 @@
-/* Generate the portfolio's monochrome social card and app icons. */
+const output = new URL('../public/', import.meta.url);
 import sharp from 'sharp';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const output = fileURLToPath(new URL('../public/', import.meta.url));
-mkdirSync(output, { recursive: true });
-const ink = '#101010';
-const paper = '#f0f0ec';
-function star(cx, cy, radius, weight) {
-  return `<g stroke="${paper}" stroke-width="${weight}">${Array.from({length:4}, (_, i) => {
-    const angle = i * Math.PI / 4;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    return `<path d="M${cx-x} ${cy-y}L${cx+x} ${cy+y}"/>`;
-  }).join('')}</g>`;
-}
+const file = name => fileURLToPath(new URL(name, output));
 function icon(size) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><rect width="100" height="100" rx="21" fill="${ink}"/>${star(50,50,31,5)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="16" fill="#20211f"/>
+    <text x="12" y="72" fill="#f7f7f4" font-family="Arial,sans-serif" font-size="56" letter-spacing="-4">NS</text>
+  </svg>`;
 }
-let sphere = '';
-for (let row = -7; row <= 7; row++) {
-  const latitude = row * Math.PI / 16;
-  const y = Math.sin(latitude) * 172;
-  const r = Math.cos(latitude) * 172;
-  sphere += `<ellipse cx="0" cy="${y}" rx="${r}" ry="${r*.16}" fill="none" stroke="#62625e" stroke-width=".7"/>`;
-  for (let column=0; column<58; column++) {
-    const a = column * Math.PI * 2 / 58;
-    sphere += `<circle cx="${Math.cos(a)*r}" cy="${y+Math.sin(a)*r*.16}" r="1.2" fill="${paper}" opacity="${.2+.5*(Math.sin(a)+1)/2}"/>`;
-  }
-}
-for (let col=1;col<7;col++) sphere += `<ellipse cx="0" cy="0" rx="${Math.abs(Math.cos(col*Math.PI/14))*172}" ry="172" fill="none" stroke="#52524e" stroke-width=".6"/>`;
-const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-<rect width="1200" height="630" fill="${ink}"/>
-${star(76,65,18,2.5)}
-<g fill="${paper}" font-family="Arial, Helvetica, sans-serif"><text x="110" y="63" font-size="14" font-weight="600">NIKHIL SHARMA</text><text x="110" y="83" font-size="10" letter-spacing="1.5" fill="#93938c">IDENTITY ENGINEER</text></g>
-<text x="1140" y="72" font-family="monospace" font-size="10" text-anchor="end" fill="#93938c">GURUGRAM, INDIA</text>
-<path d="M60 112H1140" stroke="#363631"/>
-<text x="56" y="280" font-family="Arial, Helvetica, sans-serif" font-size="126" letter-spacing="-8" fill="${paper}">Identity.</text>
-<text x="60" y="415" font-family="Georgia, Times New Roman, serif" font-style="italic" font-size="122" letter-spacing="-6" fill="${paper}">By design.</text>
-<g transform="translate(907 328) rotate(-18)">${sphere}<ellipse rx="218" ry="59" fill="none" stroke="#a6a69d" stroke-width="1" transform="rotate(-28)"/><ellipse rx="208" ry="79" fill="none" stroke="#54544c" stroke-width=".6" transform="rotate(64)"/><circle cx="182" cy="-105" r="4" fill="${paper}"/></g>
-<text x="62" y="467" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#a3a39b">Complex identity systems. Beautifully engineered.</text>
-<path d="M60 529H1140" stroke="#363631"/>
-<text x="62" y="570" font-family="monospace" font-size="11" fill="#b3b3aa">SENIOR ASSOCIATE, CYBER IDENTITY · PwC ACCELERATION CENTERS</text>
-<text x="1140" y="570" text-anchor="end" font-family="monospace" font-size="10" fill="#93938c">n1khil69.github.io</text>
+const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <rect width="1200" height="630" fill="#f7f7f4"/>
+  <path d="M64 80H1136M64 550H1136" stroke="#babbb6"/>
+  <g font-family="Arial,sans-serif" fill="#20211f">
+    <text x="64" y="158" font-size="32">Nikhil Sharma</text>
+    <text x="62" y="310" font-size="90" letter-spacing="-5">Identity governance</text>
+    <text x="62" y="405" font-size="90" letter-spacing="-5">at PwC.</text>
+    <text x="64" y="503" font-size="24">Senior Associate, Identity and Access Management · Gurugram, India</text>
+  </g>
 </svg>`;
-writeFileSync(`${output}/favicon.svg`, icon(32));
-for (const [name, svg] of [['og.png',social],['icon-192.png',icon(192)],['icon-512.png',icon(512)]]) {
-  const info = await sharp(Buffer.from(svg)).png({compressionLevel:9}).toFile(`${output}/${name}`);
-  console.log(`${name}: ${info.width} × ${info.height}, ${(info.size/1024).toFixed(1)} KB`);
+await sharp(Buffer.from(card)).png().toFile(file('og.png'));
+await writeFile(file('favicon.svg'), icon(48));
+for (const size of [192, 512]) {
+  await sharp(Buffer.from(icon(size))).png().toFile(file(`icon-${size}.png`));
 }

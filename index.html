@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Nikhil Sharma — Senior Associate, Cyber Identity at PwC Acceleration Centers. Saviynt Certified Advanced IGA Professional specialising in Saviynt EIC migrations, connector engineering and joiner-mover-leaver automation.">
-<meta name="theme-color" content="#b2c7ab">
+<meta name="description" content="Nikhil Sharma is a Senior Associate in Identity and Access Management at PwC Acceleration Center India. He leads Saviynt EIC implementations and builds Terraform tools for application migrations.">
+<meta name="theme-color" content="#f7f7f4">
 <meta name="color-scheme" content="light dark">
 <title>Nikhil Sharma — Identity Governance Engineer</title>
 <link rel="canonical" href="https://n1khil69.github.io/">
@@ -14,16 +14,16 @@
 <meta property="og:site_name" content="Nikhil Sharma">
 <meta property="og:url" content="https://n1khil69.github.io/">
 <meta property="og:title" content="Nikhil Sharma — Identity Governance Engineer">
-<meta property="og:description" content="Senior Associate, Cyber Identity at PwC Acceleration Centers. Saviynt Certified Advanced IGA Professional specialising in Saviynt EIC migrations, connector engineering and joiner-mover-leaver automation.">
+<meta property="og:description" content="Nikhil Sharma is a Senior Associate in Identity and Access Management at PwC Acceleration Center India. He leads Saviynt EIC implementations and builds Terraform tools for application migrations.">
 <meta property="og:image" content="https://n1khil69.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nikhil Sharma — Identity. By design.">
+<meta property="og:image:alt" content="Nikhil Sharma, Senior Associate in Identity and Access Management at PwC Acceleration Center India.">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Nikhil Sharma — Identity Governance Engineer">
-<meta name="twitter:description" content="Senior Associate, Cyber Identity at PwC Acceleration Centers. Saviynt EIC migrations, connector engineering and joiner-mover-leaver automation.">
+<meta name="twitter:description" content="Nikhil Sharma is a Senior Associate in Identity and Access Management at PwC Acceleration Center India. He leads Saviynt EIC implementations and builds Terraform tools for application migrations.">
 <meta name="twitter:image" content="https://n1khil69.github.io/og.png">
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -31,9 +31,19 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/portfolio.css">
-<noscript><style>.career-row[hidden]{display:grid!important}.career-tabs,.career-controls,.theme-toggle,.menu-toggle{display:none}</style></noscript>
+<link rel="stylesheet" href="/src/ui/portfolio-motion.css">
+<script>
+try {
+  if (localStorage.getItem('portfolio-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+} catch { /* Theme storage is optional. */ }
+</script>
+<noscript><style>
+
+  .theme-toggle,.menu-toggle{display:none}
+  @media(max-width:850px){.header-inner{flex-wrap:wrap;padding-block:12px}.desktop-nav{display:flex;flex-wrap:wrap;gap:8px 16px;flex-basis:100%}.header-actions{display:none}}
+</style></noscript>
 
 <script type="application/ld+json">
 {
@@ -42,8 +52,8 @@
   "name": "Nikhil Sharma",
   "url": "https://n1khil69.github.io/",
   "image": "https://n1khil69.github.io/og.png",
-  "jobTitle": "Senior Associate, Cyber Identity",
-  "worksFor": { "@type": "Organization", "name": "PwC Acceleration Centers" },
+  "jobTitle": "Senior Associate, Identity and Access Management",
+  "worksFor": { "@type": "Organization", "name": "PwC Acceleration Center India" },
   "address": { "@type": "PostalAddress", "addressLocality": "Gurugram", "addressRegion": "Haryana", "addressCountry": "IN" },
   "alumniOf": { "@type": "CollegeOrUniversity", "name": "Rajasthan Technical University" },
   "sameAs": [
@@ -56,7 +66,11 @@
     "Joiner-Mover-Leaver automation",
     "Segregation of Duties",
     "Access Certification",
-    "Connector Engineering"
+    "Connector Engineering",
+    "Terraform migration utilities",
+    "Bulk application onboarding",
+    "Custom Java JAR development",
+    "Microsoft Graph API"
   ],
   "hasCredential": [
     { "@type": "EducationalOccupationalCredential", "credentialCategory": "certification", "name": "Saviynt Certified Advanced IGA Professional" },
@@ -69,56 +83,60 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header" id="siteHeader">
-  <a class="brand" href="#top" aria-label="Nikhil Sharma, back to top">ns.</a>
-  <div class="world-clock" aria-label="Local times"><span>GURUGRAM <time id="istClock">IST</time></span><span>LONDON <time data-clock="Europe/London">—</time></span><span>TOKYO <time data-clock="Asia/Tokyo">—</time></span></div>
-  <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme"><span>LIGHT</span><i aria-hidden="true"></i></button>
-  <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span></button>
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="Nikhil Sharma, back to top">Nikhil Sharma</a>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="#about">Profile</a><a href="#experience">Work</a><a href="#expertise">Expertise</a><a href="#credentials">Credentials</a><noscript><a href="#contact">Contact</a></noscript></nav>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme"><i aria-hidden="true"></i><span>Dark mode</span></button>
+      <a class="header-contact" href="#contact">Contact</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </div>
 </header>
 <dialog class="mobile-menu" id="mobileMenu" aria-labelledby="menuTitle">
-  <div class="mobile-menu__top"><span class="eyebrow" id="menuTitle">MAKE YOURSELF AT HOME</span><button id="menuClose" type="button" aria-label="Close menu">Close ×</button></div>
-  <nav aria-label="Main navigation"><a href="#about"><small>01</small>about.<span>↗</span></a><a href="#experience"><small>02</small>experience.<span>↗</span></a><a href="#expertise"><small>03</small>expertise.<span>↗</span></a><a href="#contact"><small>04</small>say hello.<span>↗</span></a></nav>
-  <p class="eyebrow">NIKHIL SHARMA / GURUGRAM, INDIA</p>
+  <div class="mobile-menu__top"><span class="eyebrow" id="menuTitle">Navigation</span><button id="menuClose" type="button" aria-label="Close menu">Close ×</button></div>
+  <nav aria-label="Main navigation"><a href="#about">Profile</a><a href="#experience">Work</a><a href="#expertise">Expertise</a><a href="#credentials">Credentials</a><a href="#contact">Contact</a></nav>
 </dialog>
 <main id="main" tabindex="-1">
-  <section class="hero" id="top" aria-labelledby="heroTitle">
-    <div class="hero-panorama"><div class="hero-landscape"><img src="/art/miffy-landscape.svg" alt="Miffy spending a quiet afternoon in a rolling green garden" width="1200" height="560" fetchpriority="high"><span class="image-caption">A LITTLE CURIOSITY. A WORLD OF POSSIBILITIES.</span></div><div class="hero-study"><img src="/art/miffy-study.svg" alt="Miffy at her little reading table" width="720" height="800"><span class="image-caption">SMALL THINGS. A LITTLE JOY.</span></div></div>
-    <div class="hero-nameplate"><div class="hero__copy"><p class="eyebrow hero-intro">NIKHIL SHARMA / IDENTITY GOVERNANCE ENGINEER</p><h1 id="heroTitle">Complex identity.<br><em>Made simple.</em></h1><p class="hero-summary">I connect people to the access they need, through thoughtful engineering and simpler identity systems.</p><a href="#experience" class="outline-link">EXPLORE MY WORK <span aria-hidden="true">↗</span></a></div><div class="hero-roles"><p>Senior Associate<br>Cyber Identity · PwC</p><a href="#about" class="eyebrow">A LITTLE ABOUT ME <span aria-hidden="true">↓</span></a></div><div class="hero-art"><svg class="signature-bunny" viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 72C20 48 25 12 35 14C46 16 46 46 48 52L66 52C68 29 73 9 82 13C94 20 85 56 82 65C111 90 98 123 59 124C18 124 7 92 32 72Z"/><circle cx="42" cy="90" r="2" fill="currentColor"/><circle cx="76" cy="90" r="2" fill="currentColor"/><path d="M54 101L64 111M64 101L54 111"/></svg></div></div>
-    <div class="hero-foot eyebrow"><span>PORTFOLIO / 2026</span><span>BASED IN INDIA · CONNECTED GLOBALLY</span><a href="#contact">LET’S MAKE A CONNECTION ↗</a></div>
-  </section>
-
-  <section class="editorial-section about light-section" id="about" aria-labelledby="aboutTitle">
-    <div class="section-heading"><span class="eyebrow">THE</span><h2 id="aboutTitle">engineer.</h2><span class="section-index eyebrow">01 / A LITTLE ABOUT ME</span></div>
-    <div class="about-grid"><div class="about-copy"><p>I’m Nikhil, an identity governance engineer based in Gurugram, India.</p><p>I make complex systems feel simple. From Wipro to Deloitte and now PwC, my work connects people to the access they need — and keeps everything else secure.</p><p>Equal parts curiosity, careful engineering, and a soft spot for small, happy things.</p><a class="outline-link" href="#expertise">WHAT I DO <span>↗</span></a></div><div class="about-art"><div class="identity-note"><span class="eyebrow">A SIMPLE IDEA</span><span class="note-title">the right access.<br>the right people.</span><span class="note-end">a little less complexity.</span><svg viewBox="0 0 400 230" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M35 114H365M200 25V205" stroke-dasharray="3 7"/><circle cx="200" cy="114" r="72"/><circle cx="200" cy="114" r="100" opacity=".3"/><rect x="176" y="106" width="48" height="40" rx="4" fill="var(--background)"/><path d="M185 106V92a15 15 0 0 1 30 0V106"/><circle cx="200" cy="123" r="3" fill="currentColor"/><path d="M200 126V135"/><circle cx="100" cy="114" r="9" fill="var(--background)"/><circle cx="300" cy="114" r="9" fill="var(--background)"/><circle cx="200" cy="14" r="9" fill="var(--background)"/></svg></div></div></div>
-    <div class="stats"><div class="stat"><strong>4+</strong><span>YEARS IN ENTERPRISE IGA</span></div><div class="stat"><strong>10+</strong><span>CONNECTOR INTEGRATIONS</span></div><div class="stat"><strong>03</strong><span>PROFESSIONAL CERTIFICATIONS</span></div><div class="stat"><strong>02</strong><span>PLATFORM MIGRATIONS LED</span></div></div>
+  <section class="intro" id="top" aria-labelledby="heroTitle">
+    <div class="page-width" id="about">
+      <div class="profile-strip"><span>Identity governance &amp; administration</span><span>Gurugram, India</span></div>
+      <h1 class="type-field" id="heroTitle"><span>Identity</span><canvas aria-hidden="true"></canvas></h1>
+      <div class="intro-note">
+        <p>I’m Nikhil, a Senior Associate at PwC. I lead Saviynt implementations and build Terraform tools to migrate enterprise applications in bulk.</p>
+        <a class="inline-link" href="#experience">Work history <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
   </section>
 
   <section class="editorial-section experience" id="experience" aria-labelledby="experienceTitle">
-    <div class="section-heading"><span class="eyebrow">SELECTED</span><h2 id="experienceTitle">experience.</h2><span class="section-index eyebrow">02 / THE JOURNEY SO FAR</span></div>
-
-    <div class="client-roster" aria-label="Client experience">
-      <div class="client-current"><span class="eyebrow">CURRENT ENGAGEMENT / THROUGH PWC</span><p>PepsiCo<span class="engagement-status">Current</span></p></div>
-      <div class="client-past"><span class="eyebrow">CLIENTS I’VE WORKED WITH PREVIOUSLY</span><ul><li>McDonald’s</li><li>New York Power Authority</li><li>Xerox</li><li>Lubrizol</li></ul></div>
+    <div class="section-heading"><h2 id="experienceTitle">Work history</h2><p>2021–present</p></div>
+    <div class="work-list">
+      <details class="work-row" open>
+        <summary><span class="role-heading"><strong>PwC Acceleration Center India</strong><span>Senior Associate, Identity and Access Management</span></span>
+          <span class="role-date">Jun 2026 – present</span><span class="disclosure-sign" aria-hidden="true"></span></summary>
+        <div class="role-detail"><p>In Gurugram, I own the Saviynt EIC architecture and lead delivery from requirements through user acceptance testing and production cutover. I built Terraform utilities to standardize application migrations and led bulk onboarding and cutover. My clients include a specialty chemicals manufacturer and a multinational food and beverage company.</p></div></details>
+      <details class="work-row">
+        <summary><span class="role-heading"><strong>Deloitte Touche Tohmatsu Limited</strong><span>Cyber Identity Consultant</span></span>
+          <span class="role-date">May 2024 – May 2026</span><span class="disclosure-sign" aria-hidden="true"></span></summary>
+        <div class="role-detail"><p>In Gurugram, I led migrations from Saviynt SSM 5.5x to EIC for enterprise clients, including a US state power utility and a global quick-service restaurant chain. I hardened connectors, developed custom Java JARs, and automated access for employees joining, changing roles, and leaving. I also configured access reviews, segregation-of-duties policies, and audit reports.</p></div></details>
+      <details class="work-row">
+        <summary><span class="role-heading"><strong>Wipro Technologies Ltd</strong><span>Senior Cyber Security Analyst</span></span>
+          <span class="role-date">Dec 2021 – May 2024</span><span class="disclosure-sign" aria-hidden="true"></span></summary>
+        <div class="role-detail"><p>In Greater Noida, I migrated a global document technology company from Saviynt SSM to EIC. I upgraded the schema, re-baselined connectors, and led regression testing across development, UAT, and production. I also built REST and ADSI connectors and Java JARs, automated environment refreshes with shell scripts, and reported on certification status and access-policy violations.</p></div></details>
     </div>
-    <div class="career-tabs" role="tablist" aria-label="Career experience"><button id="careerTab0" role="tab" aria-selected="true" aria-controls="careerPanel0" tabindex="0">01 / PwC</button><button id="careerTab1" role="tab" aria-selected="false" aria-controls="careerPanel1" tabindex="-1">02 / Deloitte</button><button id="careerTab2" role="tab" aria-selected="false" aria-controls="careerPanel2" tabindex="-1">03 / Wipro</button></div>
-    <div class="career-panels">
-      <article class="career-row" id="careerPanel0" role="tabpanel" aria-labelledby="careerTab0" tabindex="0"><div class="career-copy"><span class="eyebrow">JUN 2026 — PRESENT</span><h3>PwC Acceleration Centers</h3><p class="career-role">Senior Associate · Cyber Identity</p><p>Currently working with PepsiCo through PwC Acceleration Centers. My focus is enterprise identity governance, connector engineering, and lifecycle automation with Saviynt EIC.</p><div class="tags"><span>IDENTITY GOVERNANCE</span><span>SAVIYNT EIC</span><span>GLOBAL DELIVERY</span></div><a class="outline-link" href="#expertise">EXPLORE MY EXPERTISE <span>↗</span></a></div><div class="career-art career-art--pwc career-diagram"><span class="eyebrow">HOW I THINK ABOUT IDENTITY</span><h4>People. Policy. Access.</h4><ol><li><span class="step-number" aria-hidden="true">01</span><div><strong>Connect</strong><p>Bring applications and identities together.</p></div></li><li><span class="step-number" aria-hidden="true">02</span><div><strong>Govern</strong><p>Align access with roles and policy.</p></div></li><li><span class="step-number" aria-hidden="true">03</span><div><strong>Automate</strong><p>Keep access in step with people.</p></div></li></ol><span class="eyebrow diagram-foot">SAVIYNT EIC / IDENTITY GOVERNANCE</span></div></article>
-      <article class="career-row" id="careerPanel1" role="tabpanel" aria-labelledby="careerTab1" tabindex="0" hidden><div class="career-copy"><span class="eyebrow">MAY 2024 — MAY 2026</span><h3>Deloitte.</h3><p class="career-role">Cyber Identity Consultant</p><p>IGA delivery from requirements to production cutover. EIC migrations, enterprise connectors, and custom Java solutions that extend what the platform can do.</p><div class="tags"><span>PLATFORM MIGRATIONS</span><span>REST / ADSI</span><span>JAVA</span></div><a class="outline-link" href="#expertise">EXPLORE MY EXPERTISE <span>↗</span></a></div><div class="career-art career-art--deloitte career-diagram"><span class="eyebrow">DELIVERY / FROM DESIGN TO PRODUCTION</span><h4>A considered path to EIC.</h4><ol><li><span class="step-number" aria-hidden="true">01</span><div><strong>Design</strong><p>Translate requirements into a workable solution.</p></div></li><li><span class="step-number" aria-hidden="true">02</span><div><strong>Integrate</strong><p>Connect enterprise systems with REST, ADSI, and Java.</p></div></li><li><span class="step-number" aria-hidden="true">03</span><div><strong>Transition</strong><p>Carry migration work through production cutover.</p></div></li></ol><span class="eyebrow diagram-foot">ARCHITECTURE / INTEGRATIONS / MIGRATION</span></div></article>
-      <article class="career-row" id="careerPanel2" role="tabpanel" aria-labelledby="careerTab2" tabindex="0" hidden><div class="career-copy"><span class="eyebrow">DEC 2021 — MAY 2024</span><h3>Wipro</h3><p class="career-role">Senior Cyber Security Analyst</p><p>Where the foundation was built. SSM-to-EIC migration, REST and ADSI connectors, lifecycle workflows, and automation around everyday identity operations.</p><div class="tags"><span>LIFECYCLE AUTOMATION</span><span>CONNECTORS</span><span>OPERATIONS</span></div><a class="outline-link" href="#expertise">EXPLORE MY EXPERTISE <span>↗</span></a></div><div class="career-art career-art--wipro career-diagram"><span class="eyebrow">THE FOUNDATIONS / EVERYDAY IDENTITY</span><h4>Access that keeps up.</h4><ol><li><span class="step-number" aria-hidden="true">01</span><div><strong>Join</strong><p>Provision the access a new starter needs.</p></div></li><li><span class="step-number" aria-hidden="true">02</span><div><strong>Move</strong><p>Adapt access when responsibilities change.</p></div></li><li><span class="step-number" aria-hidden="true">03</span><div><strong>Leave</strong><p>Remove access as the identity lifecycle ends.</p></div></li></ol><span class="eyebrow diagram-foot">JOINER / MOVER / LEAVER</span></div></article>
-    </div><div class="career-controls"><p class="eyebrow" id="careerPosition" aria-live="polite">01 / 03 — PWC ACCELERATION CENTERS</p><div><button id="careerPrevious" type="button" aria-label="Previous experience">←</button><button id="careerNext" type="button" aria-label="Next experience">→</button></div></div>
   </section>
-  <a class="statement-strip" href="#contact"><span>good systems. good people. <i>↗</i></span><span aria-hidden="true">good systems. good people. <i>↗</i></span></a>
-
-  <section class="editorial-section expertise" id="expertise" aria-labelledby="expertiseTitle"><div class="section-heading"><span class="eyebrow">MY</span><h2 id="expertiseTitle">expertise.</h2><span class="section-index eyebrow">03 / FROM ARCHITECTURE TO AUDIT</span></div>
+  <section class="editorial-section expertise" id="expertise" aria-labelledby="expertiseTitle"><div class="section-heading"><h2 id="expertiseTitle">Expertise</h2><p>5 years in enterprise identity governance</p></div>
     <div class="expertise-list">
-      <details class="expertise-item" name="expertise" open><summary><span>01</span><h3>identity architecture</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>End-to-end Saviynt EIC delivery: solution design, custom configuration, SSM 5.5x migrations, schema upgrades, and production cutovers.</p><div class="tags"><span>SAVIYNT EIC</span><span>SOLUTION DESIGN</span><span>PLATFORM MIGRATION</span></div></div></details>
-      <details class="expertise-item" name="expertise"><summary><span>02</span><h3>connected ecosystems</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>Reliable integrations across Azure AD, B2C, ServiceNow, SAP, CyberArk, CrowdStrike, Oracle EPM, REST, and ADSI.</p><div class="tags"><span>CONNECTOR ENGINEERING</span><span>REST APIs</span><span>ENTERPRISE APPS</span></div></div></details>
-      <details class="expertise-item" name="expertise"><summary><span>03</span><h3>lifecycle automation</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>Joiner-Mover-Leaver workflows and birthright access rules that keep access aligned with every role change, with less manual provisioning.</p><div class="tags"><span>JML</span><span>BIRTHRIGHT ACCESS</span><span>WORKFLOWS</span></div></div></details>
-      <details class="expertise-item" name="expertise"><summary><span>04</span><h3>trust &amp; compliance</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>Access certification campaigns, segregation-of-duties policies, and risk dashboards. Clear evidence for auditors and teams.</p><div class="tags"><span>ACCESS REVIEWS</span><span>SoD POLICIES</span><span>AUDIT REPORTING</span></div></div></details>
-      <details class="expertise-item" name="expertise"><summary><span>05</span><h3>beyond the platform</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>Custom Java extensions, SQL, shell automation, Postman, Azure DevOps, Git, and Jenkins to deliver safely across DEV, UAT, and PROD.</p><div class="tags"><span>JAVA</span><span>SQL</span><span>RELEASE ENGINEERING</span></div></div></details>
+      <details class="expertise-item" name="expertise" open><summary><h3>Identity architecture</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I design Saviynt Enterprise Identity Cloud (EIC) implementations and lead migrations from Saviynt Security Manager (SSM) 5.5x. My work covers solution design, schema upgrades, bulk application onboarding, user acceptance testing, and cutover.</p></div></details>
+      <details class="expertise-item" name="expertise"><summary><h3>Enterprise integrations</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I build and maintain connectors for Active Directory, Azure AD, Azure B2C, ServiceNow, SAP, CyberArk, CrowdStrike, and Oracle EPM Suite. My integration tools include REST, ADSI, Microsoft Graph API, JSON, XML, and Postman.</p></div></details>
+      <details class="expertise-item" name="expertise"><summary><h3>Lifecycle automation</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I define roles and entitlements when onboarding applications. Joiner, mover, and leaver workflows apply birthright access rules so teams can provision access and adjust it as employees change roles or leave.</p></div></details>
+      <details class="expertise-item" name="expertise"><summary><h3>Access reviews and compliance</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I configure access certification campaigns and segregation-of-duties policies. Compliance dashboards show reviewers which certifications are outstanding and where access creates a policy conflict.</p></div></details>
+      <details class="expertise-item" name="expertise"><summary><h3>Custom development and release engineering</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I extend Saviynt with Java JARs and automate application migrations with Terraform. My toolkit includes Python, PowerShell, shell scripting, SQL query optimization and common table expressions, Microsoft Azure, Azure DevOps, Git, and Jenkins.</p></div></details>
     </div>
   </section>
-  <section class="editorial-section credentials" id="credentials" aria-labelledby="credentialsTitle"><div class="section-heading"><span class="eyebrow">ALWAYS</span><h2 id="credentialsTitle">learning.</h2><span class="section-index eyebrow">04 / THE FOUNDATION</span></div><div class="credential-list"><article><span class="eyebrow">SAVIYNT / ADVANCED</span><h3>Certified Advanced<br>IGA Professional</h3><span aria-hidden="true">↗</span></article><article><span class="eyebrow">SAVIYNT / CORE</span><h3>Certified IGA<br>Professional</h3><span aria-hidden="true">↗</span></article><article><span class="eyebrow">MICROSOFT / AZ-900</span><h3>Azure<br>Fundamentals</h3><span aria-hidden="true">↗</span></article></div><div class="education"><span class="eyebrow">2017 — 2021</span><p>B.Tech, Computer Science Engineering</p><span>Rajasthan Technical University</span></div></section>
-  <section class="editorial-section contact" id="contact" aria-labelledby="contactTitle"><div class="section-heading"><span class="eyebrow">WANT TO</span><h2 id="contactTitle">connect?</h2><span class="section-index eyebrow">05 / SAY HELLO</span></div><div class="contact__layout"><div class="contact__intro"><h3>Good things start with a conversation.</h3><p>Have an identity challenge, a project in mind, or just something to say? I’d love to hear it.</p><a class="outline-link contact__form-link" href="#contactForm">SEND A MESSAGE <span aria-hidden="true">↘</span></a><a class="contact__linkedin" href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a><img class="contact-illustration" src="/art/miffy-study.svg" alt="" width="720" height="800" loading="lazy"></div>
+  <section class="editorial-section credentials" id="credentials" aria-labelledby="credentialsTitle"><div class="section-heading"><h2 id="credentialsTitle">Credentials</h2></div><div class="background-list"><div class="credential-shelf"><details class="credential-book"><summary><small>Saviynt</small><strong>Certified Advanced IGA Professional</strong></summary><div class="credential-page"><p>Advanced certification in identity governance and administration.</p></div></details><details class="credential-book"><summary><small>Saviynt</small><strong>Certified IGA Professional</strong></summary><div class="credential-page"><p>Professional certification in identity governance and administration.</p></div></details><details class="credential-book"><summary><small>Microsoft</small><strong>Azure Fundamentals</strong></summary><div class="credential-page"><p>Microsoft AZ-900 certification in Azure fundamentals.</p></div></details></div><div class="degree"><h3>B.Tech, Computer Science Engineering</h3><p>Rajasthan Technical University · 2017–2021</p></div></div></section>
+  <section class="editorial-section contact" id="contact" aria-labelledby="contactTitle"><div class="contact__layout"><div class="contact__intro"><h2 id="contactTitle">Contact</h2><p>For questions about Saviynt, integration work, or a role, you can reach me here.</p><a class="text-link contact__form-link" href="#contactForm">Write a message</a><a class="text-link contact__linkedin" href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></div>
     <form class="contact-form" id="contactForm" tabindex="-1" action="https://formsubmit.co/nikhil.sharma275@gmail.com" method="POST" aria-label="Send Nikhil a message">
       <input type="hidden" name="_subject" value="New portfolio message — Nikhil Sharma">
       <input type="hidden" name="_template" value="table">
@@ -126,16 +144,16 @@
       <input type="hidden" name="_url" value="https://n1khil69.github.io/">
       <input class="contact-form__trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="contact-form__row">
-        <div class="contact-form__field"><label for="contactName">01 / YOUR NAME</label><input id="contactName" name="name" type="text" placeholder="What should I call you?" autocomplete="name" maxlength="80" required></div>
-        <div class="contact-form__field"><label for="contactEmail">02 / YOUR EMAIL</label><input id="contactEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" maxlength="254" required></div>
+        <div class="contact-form__field"><label for="contactName">Your name</label><input id="contactName" name="name" type="text" placeholder="Name" autocomplete="name" maxlength="80" required></div>
+        <div class="contact-form__field"><label for="contactEmail">Your email</label><input id="contactEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" maxlength="254" required></div>
       </div>
-      <div class="contact-form__field"><label for="contactMessage">03 / YOUR MESSAGE</label><textarea id="contactMessage" name="message" placeholder="What are you working on, and how can I help?" rows="4" minlength="10" maxlength="5000" required aria-describedby="messageHint"></textarea><span class="contact-form__hint" id="messageHint">Share a little context and what you need help with. 10–5,000 characters.</span></div>
-      <div class="contact-form__footer"><p>Your message goes to my inbox.<br>Delivered through <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a>.</p><button class="contact-form__submit" id="contactSubmit" type="submit"><span>Send message</span><span aria-hidden="true">↗</span></button></div>
+      <div class="contact-form__field"><label for="contactMessage">Your message</label><textarea id="contactMessage" name="message" placeholder="What are you working on?" rows="4" minlength="10" maxlength="5000" required aria-describedby="messageHint"></textarea><span class="contact-form__hint" id="messageHint">10–5,000 characters</span></div>
+      <div class="contact-form__footer"><p>Delivered through <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a>.</p><button class="primary-link" id="contactSubmit" type="submit"><span>Send message</span></button></div>
       <p class="contact-form__status" id="contactStatus" role="status" aria-live="polite" aria-atomic="true"></p>
     </form>
     </div></section>
 </main>
-<footer class="footer"><div class="footer-grid"><nav aria-label="Footer"><a href="#about">ABOUT ↗</a><a href="#experience">EXPERIENCE ↗</a><a href="#contact">CONTACT ↗</a></nav><div><span class="eyebrow">ELSEWHERE</span><a href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a><a href="https://github.com/n1khil69" target="_blank" rel="noopener noreferrer">GITHUB ↗</a></div><div class="footer__bottom"><span class="eyebrow">© 2026 NIKHIL SHARMA<br>MADE WITH CARE &amp; A LITTLE CURIOSITY.</span><a href="#top">BACK TO TOP ↑</a></div></div><a class="footer__brand" href="#top" aria-label="Nikhil Sharma, back to top">nikhil.</a></footer>
+<footer class="footer page-width"><small>© 2026 Nikhil Sharma</small><nav aria-label="Social profiles"><a href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/n1khil69" target="_blank" rel="noopener noreferrer">GitHub</a><a href="#top">Back to top</a></nav></footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

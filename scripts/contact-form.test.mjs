@@ -38,9 +38,8 @@ async function setup(fetch) {
   };
   const context = vm.createContext({ document, fetch, AbortController, setTimeout, clearTimeout,
     CustomEvent: class {}, window: {addEventListener() {}, matchMedia:()=>({matches:true})} });
-  const shape = new vm.SourceTextModule(await readFile(new URL('../src/ui/miffy-shape.js',import.meta.url),'utf8'),{context});
   const controller = new vm.SourceTextModule(await readFile(new URL('../src/ui/contact-form.js',import.meta.url),'utf8'),{context});
-  await controller.link(() => shape);
+  await controller.link(() => {});
   await controller.evaluate();
   controller.namespace.initContactForm();
   return {form,submit,label,status,fields,send:()=>form.listeners.submit({preventDefault(){}})};
@@ -71,7 +70,7 @@ test('only explicit provider success creates the delivery card', async () => {
   const visit = await setup(async () => ({ok:true,json:async()=>({success:true})}));
   await visit.send();
   assert.equal(visit.form.classList.contains('is-delivered'),true);
-  assert.ok(visit.form.querySelector('#miffyDeliveryCard'));
+  assert.ok(visit.form.querySelector('#deliveryCard'));
   assert.equal(visit.submit.disabled,true);
 });
 
