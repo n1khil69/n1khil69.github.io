@@ -183,26 +183,24 @@ try {
   await withPage('type-field', { viewport: { width: 1280, height: 800 } }, async page => {
     const canvas = page.locator('.type-field canvas');
     const snapshot = () => canvas.evaluate(element => element.toDataURL());
-    const resting = await snapshot();
-    const point = await canvas.evaluate(el => {
-      const ctx = el.getContext('2d');
-      const { width, height } = el;
-      const pixels = ctx.getImageData(0, 0, width, height).data;
-      const y = Math.floor(height / 2);
-      for (let x = Math.floor(width / 3); x < width; x++) {
-        if (pixels[(y * width + x) * 4 + 3] > 100) {
-          return { x: x * el.clientWidth / width, y: y * el.clientHeight / height };
-        }
-      }
-      throw new Error('No visible lettering in masthead');
-    });
-    await canvas.hover({ position: point, force: true });
-    await page.waitForFunction(before => document.querySelector('.type-field canvas').toDataURL() !== before, resting);
+    const changesFrom = before => page.waitForFunction(image =>
+      document.querySelector('.type-field canvas').toDataURL() !== image, before, { polling: 120 });
+    await changesFrom(await snapshot());
+    await page.waitForTimeout(1700);
+    // Verify another transition after the opening has settled, with no pointer input.
+    await changesFrom(await snapshot());
+    await page.getByRole('button', { name: 'Pause motion' }).click();
+    const paused = await snapshot();
+    await page.waitForTimeout(220);
+    assert.equal(await snapshot(), paused, 'pause should freeze the current frame');
+    await page.getByRole('button', { name: 'Play motion' }).click();
+    await changesFrom(paused);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForFunction(before => document.querySelector('.type-field canvas').toDataURL() === before, resting);
-    await page.mouse.move(640, 320);
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    assert.equal(await snapshot(), resting, 'reduced motion should keep the type field still');
+    await page.locator('#typePlayback').waitFor({ state: 'hidden' });
+    const resting = await snapshot();
+    await canvas.hover({ force: true });
+    await page.waitForTimeout(250);
+    assert.equal(await snapshot(), resting, 'reduced motion should keep the heading still');
   });
 
   await withPage('reduced-motion', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, async page => {

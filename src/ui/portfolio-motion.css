@@ -2,8 +2,16 @@
 .motion-word { white-space:nowrap; }
 .motion-letter { transform:translate(var(--letter-x,0px),var(--letter-y,0px)) rotate(var(--letter-turn,0deg)); transition:transform .18s ease-out; }
 @media (prefers-reduced-motion:no-preference) {
-  .enter-heading { animation:heading-enter .34s ease-out; }
-  @keyframes heading-enter { from { transform:translateY(8px); opacity:.5; } to { transform:none; opacity:1; } }
+  .enter-heading .motion-letter {
+    position:relative; animation:resolve-ink .32s steps(1,end) var(--arrival-delay) backwards;
+  }
+  .enter-heading .motion-letter::after {
+    position:absolute; left:0; top:.12em; color:var(--foreground);
+    font:500 .7em/1.2 var(--mono); content:"";
+    animation:resolve-symbol .32s steps(1,end) var(--arrival-delay) backwards;
+  }
+  @keyframes resolve-ink { from {color:transparent} to {color:inherit} }
+  @keyframes resolve-symbol { 0% {content:"·"} 36% {content:"/"} 70% {content:"+"} 100% {content:""} }
   .work-row[open] .role-detail, .credential-book[open] .credential-page { animation:unfold-text .32s ease-out; transform-origin:top left; }
   @keyframes unfold-text { from { opacity:.15; transform:perspective(650px) rotateX(-14deg) translateY(-4px); } to { opacity:1; transform:none; } }
 }

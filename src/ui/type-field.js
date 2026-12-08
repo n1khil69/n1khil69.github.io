@@ -27,46 +27,100 @@ function typeset(word, width, height, pitch) {
   return cells;
 }
 
+const symbols = ['.', '/', '+', '#', ':'];
+
+function sampleShape(cells, count) {
+  // Reading order keeps strokes near their neighbors as the letters change.
+  cells.sort((a, b) => a.x - b.x || a.y - b.y);
+  return Array.from({ length: count }, (_, i) => cells[Math.floor(i * cells.length / count)]);
+}
+
+function ease(value) {
+  const t = Math.min(1, Math.max(0, value));
+  return t * t * (3 - 2 * t);
+}
+
 export function initTypeField(heading, motion) {
   const canvas = heading.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const word = heading.querySelector('span').textContent;
-  let width, height, pitch, cells, color;
-  let pointer = null, strength = 0, frame = 0;
+  const control = document.getElementById('typePlayback');
+  const atlas = document.createElement('canvas');
+  let width, height, pitch, shapes, tile, spriteSize;
+  let elapsed = 0, lastTime = null, frame = 0, visible = false, paused = false;
+  let pointer = null;
 
-  function draw() {
-    frame = 0;
-    const target = pointer?.active && !motion.matches ? 1 : 0;
-    strength += (target - strength) * .23;
-    if (Math.abs(target - strength) < .006) strength = target;
+  function prepareInk() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    spriteSize = Math.ceil(pitch * 2.5);
+    tile = Math.ceil(spriteSize * ratio);
+    atlas.width = tile * symbols.length;
+    atlas.height = tile;
+    const ink = atlas.getContext('2d');
+    ink.fillStyle = getComputedStyle(heading).color;
+    ink.font = 'bold ' + pitch * (width < 500 ? 1.85 : 1.4) * ratio + 'px monospace';
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    symbols.forEach((symbol, i) => ink.fillText(symbol, (i + .5) * tile, tile / 2));
+  }
+
+  function paint() {
+    if (!shapes) return;
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = color;
-    const glyphSize = pitch * (width < 500 ? 1.85 : 1.4);
-    ctx.font = 'bold ' + glyphSize + 'px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const radius = Math.min(width * .27, 125);
-    for (const cell of cells) {
-      let x = cell.x, y = cell.y, char = cell.char;
-      if (pointer && strength) {
+    const t = motion.matches ? 1.6 : elapsed;
+    const cycle = Math.max(0, t - 1.6) / 4.3;
+    const index = Math.floor(cycle) % 2;
+    const phase = cycle % 1;
+    const radius = Math.min(width * .28, 125);
+    const count = shapes[0].length;
+    for (let i = 0; i < count; i++) {
+      const u = i / count;
+      const from = shapes[index][i], to = shapes[1 - index][i];
+      const mix = ease((phase - .45 - u * .09) / .45);
+      const launch = ease((t - u * .38) / 1.2);
+      const arc = Math.sin(mix * Math.PI);
+      const ribbon = Math.sin(u * Math.PI * 4 + t * 2);
+      let x = from.x + (to.x - from.x) * mix;
+      let y = from.y + (to.y - from.y) * mix + height * .19 * arc * ribbon;
+      x = width * u + (x - width * u) * launch;
+      const baseline = height * (.50 + .19 * ribbon);
+      y = baseline + (y - baseline) * launch;
+      let symbol = mix < .5 ? from.char : to.char;
+      if (pointer && !motion.matches && !paused) {
         const dx = x - pointer.x, dy = y - pointer.y;
         const distance = Math.hypot(dx, dy);
         if (distance < radius) {
-          const push = strength * (1 - distance / radius) ** 2;
-          const angle = Math.atan2(dy, dx) + push * .8;
-          x += Math.cos(angle) * push * radius * .5;
-          y += Math.sin(angle) * push * radius * .5;
-          if (push > .48) char = ':';
+          const force = (1 - distance / radius) ** 2;
+          const angle = Math.atan2(dy, dx) + force * .8;
+          x += Math.cos(angle) * force * radius * .53;
+          y += Math.sin(angle) * force * radius * .53;
+          if (force > .4) symbol = ':';
         }
       }
-      ctx.fillText(char, x, y);
+      ctx.drawImage(atlas, symbols.indexOf(symbol) * tile, 0, tile, tile,
+        x - spriteSize / 2, y - spriteSize / 2, spriteSize, spriteSize);
     }
-    if (strength !== target) schedule();
   }
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(draw);
+
+  function tick(now) {
+    if (lastTime === null || now - lastTime >= 32) {
+      elapsed += lastTime === null ? 0 : Math.min(now - lastTime, 100) / 1000;
+      lastTime = now;
+      paint();
+    }
+    frame = requestAnimationFrame(tick);
   }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    lastTime = null;
+    control.hidden = motion.matches;
+    control.textContent = paused ? 'Play motion' : 'Pause motion';
+    if (motion.matches) pointer = null;
+    paint();
+    if (visible && !document.hidden && !paused && !motion.matches) frame = requestAnimationFrame(tick);
+  }
+
   function resize() {
     width = heading.clientWidth;
     height = heading.clientHeight;
@@ -76,23 +130,19 @@ export function initTypeField(heading, motion) {
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     pitch = Math.max(3.5, Math.min(8, width / 143));
-    cells = typeset(word, width, height, pitch);
-    color = getComputedStyle(heading).color;
-    cancelAnimationFrame(frame);
-    draw();
+    const words = ['Identity', 'Access'].map(word => typeset(word, width, height, pitch));
+    const count = Math.max(...words.map(word => word.length));
+    shapes = words.map(word => sampleShape(word, count));
+    prepareInk();
+    sync();
     heading.classList.add('is-set');
   }
   function track(event) {
-    if (motion.matches) return;
+    if (paused || motion.matches) return;
     const rect = heading.getBoundingClientRect();
-    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true };
-    schedule();
+    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
-  function release() {
-    if (pointer) pointer.active = false;
-    if (motion.matches) strength = 0;
-    schedule();
-  }
+  function release() { pointer = null; }
   heading.addEventListener('pointermove', track);
   heading.addEventListener('pointerdown', track);
   heading.addEventListener('pointerleave', release);
@@ -100,11 +150,21 @@ export function initTypeField(heading, motion) {
   heading.addEventListener('pointerup', event => {
     if (event.pointerType === 'touch') release();
   });
-  motion.addEventListener('change', release);
+  control.addEventListener('click', () => {
+    paused = !paused;
+    pointer = null;
+    sync();
+  });
+  motion.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(heading);
   new ResizeObserver(resize).observe(heading);
   new MutationObserver(() => {
-    color = getComputedStyle(heading).color;
-    schedule();
+    prepareInk();
+    paint();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   resize();
 }

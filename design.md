@@ -2,8 +2,8 @@
 
 ## Visual direction
 
-The opening word is drawn from monospaced characters sampled along the strokes
-of italic type. Moving a pointer or touching the lettering displaces the
+Monospaced characters assemble from a ribbon and move between the words
+Identity and Access. A playback button pauses the current frame. Moving a pointer or touching the lettering displaces the
 characters locally. Reduced motion keeps the composition still. The heading
 also reads as ordinary text without scripting. Work history,
 expertise, credentials, and contact follow on an editorial grid.

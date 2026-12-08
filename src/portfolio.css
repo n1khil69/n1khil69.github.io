@@ -93,6 +93,12 @@
 }
 .type-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .type-field.is-set > span { opacity: 0; }
+.motion-tools { display: flex; justify-content: end; }
+.motion-tools button {
+  padding: 8px 2px; border: 0; background: transparent; color: var(--muted);
+  font: 500 11px/1.5 var(--mono); cursor: pointer;
+}
+.motion-tools button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .intro-note {
   display: flex; align-items: end; justify-content: space-between; gap: 24px;
   border-top: 1px dotted var(--line); padding-block: clamp(18px, 2.4vw, 34px);
@@ -119,5 +125,5 @@
 @media print {
   .type-field { height: auto; display: block; }
   .type-field.is-set > span { opacity: 1; }
-  .type-field canvas, .intro .inline-link { display: none; }
+  .type-field canvas, .motion-tools, .intro .inline-link { display: none; }
 }

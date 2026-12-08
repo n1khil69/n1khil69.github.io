@@ -18,6 +18,7 @@ function kineticType(element) {
         const glyph = document.createElement('span');
         glyph.className = 'motion-letter';
         glyph.textContent = character;
+        glyph.style.setProperty('--arrival-delay', Math.min(letters.length, 18) * 24 + 'ms');
         run.append(glyph);
         letters.push(glyph);
       }
@@ -29,7 +30,9 @@ function kineticType(element) {
     cancelAnimationFrame(frame);
     frame = 0;
     bounds = [];
-    for (const glyph of letters) glyph.removeAttribute('style');
+    for (const glyph of letters) {
+      for (const property of ['--letter-x', '--letter-y', '--letter-turn']) glyph.style.removeProperty(property);
+    }
   }
   function bend() {
     frame = 0;
@@ -87,15 +90,15 @@ function revealExpertise() {
 
 export function initPortfolioMotion() {
   initTypeField(document.getElementById('heroTitle'), reduced);
-  kineticType(document.getElementById('contactTitle'));
   revealExpertise();
 
   const arrivals = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      if (!reduced.matches) entry.target.classList.add('enter-heading');
-      arrivals.unobserve(entry.target);
+      entry.target.classList.toggle('enter-heading', entry.isIntersecting && !reduced.matches);
     }
   });
-  document.querySelectorAll('.editorial-section h2').forEach(heading => arrivals.observe(heading));
+  document.querySelectorAll('.editorial-section h2').forEach(heading => {
+    kineticType(heading);
+    arrivals.observe(heading);
+  });
 }
