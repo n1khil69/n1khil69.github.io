@@ -198,7 +198,7 @@ try {
         assert.equal(await caption.textContent(), company + ' / ' + label);
       }
       if (width === 1280) {
-        const deloitte = page.locator('[data-company="Deloitte"] summary');
+        const deloitte = page.locator('[data-company="Deloitte"] > summary');
         await deloitte.hover();
         await page.waitForFunction(() => document.querySelector('.case-preview figcaption').textContent.startsWith('Deloitte'));
         await page.mouse.move(0, 0);
@@ -206,6 +206,22 @@ try {
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => document.querySelector('[data-company="Deloitte"]').open);
       }
+      await page.locator('.career-timeline a[href="#pwc-migration"]').click();
+      const technical = page.locator('#pwc-migration .technical-details');
+      await technical.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      assert.ok(await technical.locator('dl').isVisible(), 'technical breakdown did not open');
+      const nextStudy = page.locator('#pwc-migration .next-study');
+      await nextStudy.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(new URL(page.url()).hash, '#deloitte-governance');
+      assert.ok(await page.locator('[data-company="Deloitte"] > summary').evaluate(el => el === document.activeElement));
+      assert.equal(await page.locator('.career-timeline [aria-current="step"]').getAttribute('href'), '#deloitte-governance');
+      await page.goBack();
+      await page.waitForFunction(() => document.querySelector('[data-company="PwC"]').open);
+      await page.locator('.career-timeline a[href="#wipro-connectors"]').click();
+      await page.locator('#wipro-connectors .next-study').click();
+      assert.equal(await page.locator('.career-timeline [aria-current="step"]').getAttribute('href'), '#pwc-migration');
       await noOverflow(page, 'project stories');
     });
   }

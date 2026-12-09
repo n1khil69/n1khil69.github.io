@@ -68,6 +68,7 @@ function makePreview() {
 export function initProjectStudies(section) {
   const rows = [...section.querySelectorAll('.work-row')];
   const dock = section.querySelector('.preview-dock');
+  const stops = [...section.querySelectorAll('.career-timeline a')];
   const mobile = matchMedia('(max-width:740px)');
   const hover = matchMedia('(hover:hover)');
   const preview = makePreview();
@@ -91,13 +92,30 @@ export function initProjectStudies(section) {
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
   }
-  function openLinkedStudy() {
+  function syncTimeline() {
+    for (const stop of stops) {
+      const selected = document.getElementById(stop.hash.slice(1)).parentElement.open;
+      if (selected) stop.setAttribute('aria-current', 'step');
+      else stop.removeAttribute('aria-current');
+    }
+  }
+  function openLinkedStudy(moveFocus = false) {
     const target = document.getElementById(location.hash.slice(1));
     if (!target?.matches('.work-row > .role-detail')) return;
     target.parentElement.open = true;
     hovered = focused = null;
+    if (moveFocus) target.parentElement.querySelector(':scope > summary').focus({preventScroll:true});
     target.parentElement.scrollIntoView({behavior:'instant', block:'start'});
+    syncTimeline();
     schedule();
+  }
+  for (const link of [...stops, ...section.querySelectorAll('.next-study')]) {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      openLinkedStudy(true);
+    });
   }
   for (const row of rows) {
     const summary = row.querySelector('summary');
@@ -105,7 +123,7 @@ export function initProjectStudies(section) {
     summary.addEventListener('pointerleave', () => { hovered = null; schedule(); });
     summary.addEventListener('focus', () => { focused = row; schedule(); });
     summary.addEventListener('blur', () => { focused = null; schedule(); });
-    row.addEventListener('toggle', schedule);
+    row.addEventListener('toggle', () => { syncTimeline(); schedule(); });
     const link = row.querySelector('.project-link');
     if (navigator.clipboard?.writeText) {
       link.textContent = 'Copy project link';
@@ -125,10 +143,11 @@ export function initProjectStudies(section) {
       });
     }
   }
-  window.addEventListener('hashchange', openLinkedStudy);
+  window.addEventListener('hashchange', () => openLinkedStudy());
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule);
   mobile.addEventListener('change', schedule);
   openLinkedStudy();
+  syncTimeline();
   render();
 }

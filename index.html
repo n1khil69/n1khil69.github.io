@@ -114,7 +114,11 @@ try {
   </section>
 
   <section class="editorial-section experience" id="experience" aria-labelledby="experienceTitle">
-    <div class="section-heading"><h2 id="experienceTitle">Selected work</h2><p>2021–present</p><div class="preview-dock"></div></div>
+    <div class="section-heading"><h2 id="experienceTitle">Selected work</h2><nav class="career-timeline" aria-label="Career timeline">
+        <a href="#wipro-connectors"><time datetime="2021-12">2021</time>Wipro</a>
+        <a href="#deloitte-governance"><time datetime="2024-05">2024</time>Deloitte</a>
+        <a href="#pwc-migration"><time datetime="2026-06">2026</time>PwC</a>
+      </nav><div class="preview-dock"></div></div>
     <div class="work-list">
       <details class="work-row" name="project" data-shape="streams" data-company="PwC" open>
         <summary><span class="role-heading"><strong>Bulk application migration</strong><span>PwC Acceleration Center India · Senior Associate, Identity and Access Management</span></span>
@@ -126,7 +130,16 @@ try {
             <li data-stage="Terraform"><h3>What I built</h3><p>I designed the EIC architecture and built Terraform utilities to standardize application migrations. That gave the team a common way to onboard applications in batches.</p></li>
             <li data-stage="Cutover"><h3>How we cut over</h3><p>I led delivery from requirements through user acceptance testing and production cutover, coordinating bulk onboarding with the migration work.</p></li>
           </ol>
+          <details class="technical-details">
+            <summary>Technical details</summary>
+            <dl>
+              <div><dt>Platform</dt><dd>Saviynt Enterprise Identity Cloud (EIC).</dd></div>
+              <div><dt>Automation</dt><dd>Terraform utilities for repeatable application migrations and bulk onboarding.</dd></div>
+              <div><dt>Delivery</dt><dd>Architecture, requirements, user acceptance testing, and production cutover.</dd></div>
+            </dl>
+          </details>
           <a class="project-link" href="#pwc-migration">Project link</a> <span class="link-status" role="status"></span>
+          <a class="next-study" href="#deloitte-governance"><small>Next project</small><span>Modernizing identity governance</span><i aria-hidden="true">&rarr;</i></a>
         </div>
       </details>
       <details class="work-row" name="project" data-shape="layers" data-company="Deloitte">
@@ -139,7 +152,16 @@ try {
             <li data-stage="Integrations"><h3>Reworking the integrations</h3><p>I hardened connectors, developed custom Java JARs, and automated access changes for employees joining, moving between roles, or leaving.</p></li>
             <li data-stage="Reviews"><h3>Putting reviews into operation</h3><p>I configured access reviews, segregation-of-duties policies, and audit reports so reviewers could examine access and identify policy conflicts in EIC.</p></li>
           </ol>
+          <details class="technical-details">
+            <summary>Technical details</summary>
+            <dl>
+              <div><dt>Migration</dt><dd>Saviynt Security Manager 5.5x to EIC.</dd></div>
+              <div><dt>Integration</dt><dd>REST and ADSI connectors, custom Java JARs, and joiner, mover, and leaver workflows.</dd></div>
+              <div><dt>Governance</dt><dd>Access reviews, segregation-of-duties policies, and audit reporting.</dd></div>
+            </dl>
+          </details>
           <a class="project-link" href="#deloitte-governance">Project link</a> <span class="link-status" role="status"></span>
+          <a class="next-study" href="#wipro-connectors"><small>Next project</small><span>Connector engineering</span><i aria-hidden="true">&rarr;</i></a>
         </div>
       </details>
       <details class="work-row" name="project" data-shape="network" data-company="Wipro">
@@ -152,7 +174,16 @@ try {
             <li data-stage="Connectors"><h3>Connecting the applications</h3><p>I built REST and ADSI connectors and custom Java JARs. Shell scripts automated environment refreshes during the migration.</p></li>
             <li data-stage="Validation"><h3>Testing across environments</h3><p>I led regression testing across development, UAT, and production. I also reported on certification status and access-policy violations.</p></li>
           </ol>
+          <details class="technical-details">
+            <summary>Technical details</summary>
+            <dl>
+              <div><dt>Platform</dt><dd>Saviynt SSM to EIC, with schema upgrades and connector re-baselining.</dd></div>
+              <div><dt>Engineering</dt><dd>REST and ADSI connectors, Java JARs, and shell scripts for environment refreshes.</dd></div>
+              <div><dt>Validation</dt><dd>Regression testing across development, UAT, and production. Reporting on certifications and access-policy violations.</dd></div>
+            </dl>
+          </details>
           <a class="project-link" href="#wipro-connectors">Project link</a> <span class="link-status" role="status"></span>
+          <a class="next-study" href="#pwc-migration"><small>Next project</small><span>Bulk application migration</span><i aria-hidden="true">&rarr;</i></a>
         </div>
       </details>
     </div>
