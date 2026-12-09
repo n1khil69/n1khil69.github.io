@@ -2,11 +2,10 @@
 
 ## Visual direction
 
-Monospaced characters assemble from a ribbon and move between the words
-Identity and Access. A playback button pauses the current frame. Moving a pointer or touching the lettering displaces the
-characters locally. Reduced motion keeps the composition still. The heading
-also reads as ordinary text without scripting. Work history,
-expertise, credentials, and contact follow on an editorial grid.
+Nikhil's name and role sit beside a rotating particle knot. Scrolling unfolds
+the knot into three layers, and pointer movement adjusts the viewing angle.
+The motion can be paused and respects the reduced-motion preference. Selected
+work leads with the engineering problem at each employer.
 
 ## Active architecture
 

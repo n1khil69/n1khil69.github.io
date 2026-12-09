@@ -1,4 +1,4 @@
-import { initTypeField } from './type-field.js';
+import { initParticleField } from './particle-field.js';
 
 // The resting state is ordinary, selectable HTML, including without scripting.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -89,7 +89,7 @@ function revealExpertise() {
 }
 
 export function initPortfolioMotion() {
-  initTypeField(document.getElementById('heroTitle'), reduced);
+  initParticleField(document.querySelector('.particle-field'), reduced);
   revealExpertise();
 
   const arrivals = new IntersectionObserver(entries => {

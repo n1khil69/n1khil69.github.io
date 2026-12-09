@@ -180,11 +180,11 @@ try {
     });
   }
 
-  await withPage('type-field', { viewport: { width: 1280, height: 800 } }, async page => {
-    const canvas = page.locator('.type-field canvas');
+  await withPage('particle-field', { viewport: { width: 1280, height: 800 } }, async page => {
+    const canvas = page.locator('.particle-field canvas');
     const snapshot = () => canvas.evaluate(element => element.toDataURL());
     const changesFrom = before => page.waitForFunction(image =>
-      document.querySelector('.type-field canvas').toDataURL() !== image, before, { polling: 120 });
+      document.querySelector('.particle-field canvas').toDataURL() !== image, before, { polling: 120 });
     await changesFrom(await snapshot());
     await page.waitForTimeout(1700);
     // Verify another transition after the opening has settled, with no pointer input.
@@ -200,7 +200,7 @@ try {
     const resting = await snapshot();
     await canvas.hover({ force: true });
     await page.waitForTimeout(250);
-    assert.equal(await snapshot(), resting, 'reduced motion should keep the heading still');
+    assert.equal(await snapshot(), resting, 'reduced motion should keep the sculpture still');
   });
 
   await withPage('reduced-motion', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, async page => {
