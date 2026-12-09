@@ -125,6 +125,32 @@
 .work-row summary:hover, .expertise-item summary:hover, .credential-book summary:hover { background: var(--surface); }
 .contact-form__field :is(input,textarea) { border-width: 0 0 1px; border-radius: 0; }
 .footer { font-family: var(--mono); }
+.case-preview { margin: 22px 0 0; max-width: 360px; color: var(--foreground); }
+.case-preview svg { display: block; width: 100%; height: auto; border-block: 1px solid var(--line); }
+.case-preview circle { fill: currentColor; }
+.case-preview figcaption, .project-link, .link-status {
+  font: 500 11px/1.5 var(--mono);
+}
+.case-preview figcaption { padding-top: 8px; color: var(--muted); }
+.case-steps { margin: 0; padding: 0; list-style: none; }
+.case-steps li { border-top: 1px dotted var(--line); padding: 16px 0; }
+.case-steps h3 { margin: 0 0 5px; color: var(--foreground); font: 600 17px/1.3 var(--sans); }
+.case-steps p { margin: 0; }
+.project-link { display: inline-block; padding-block: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.link-status { margin-inline-start: 8px; }
+.work-row { scroll-margin-top: 20px; }
+@media (prefers-reduced-motion:no-preference) {
+  .case-preview circle { transition: transform .48s cubic-bezier(.25,.72,.26,1), opacity .24s; }
+}
+@media (max-width:740px) {
+  .work-row .role-detail { padding-right: 0; }
+  .preview-slot:not(:empty) { position: sticky; top: 0; z-index: 1; background: var(--background); }
+  .case-preview { margin: 0; max-width: none; padding-bottom: 8px; }
+  .case-preview svg { height: clamp(92px,19svh,154px); }
+}
+@media print {
+  .case-preview, .project-link, .link-status { display: none; }
+}
 @media (max-width: 740px) {
   .header-inner { min-height: 58px; }
   .hero-stage { grid-template-columns: 1fr; min-height: 0; }

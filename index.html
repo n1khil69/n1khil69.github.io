@@ -114,20 +114,47 @@ try {
   </section>
 
   <section class="editorial-section experience" id="experience" aria-labelledby="experienceTitle">
-    <div class="section-heading"><h2 id="experienceTitle">Selected work</h2><p>2021–present</p></div>
+    <div class="section-heading"><h2 id="experienceTitle">Selected work</h2><p>2021–present</p><div class="preview-dock"></div></div>
     <div class="work-list">
-      <details class="work-row" open>
+      <details class="work-row" name="project" data-shape="streams" data-company="PwC" open>
         <summary><span class="role-heading"><strong>Bulk application migration</strong><span>PwC Acceleration Center India · Senior Associate, Identity and Access Management</span></span>
           <span class="role-date">Jun 2026 – present</span><span class="disclosure-sign" aria-hidden="true"></span></summary>
-        <div class="role-detail"><p>In Gurugram, I own the Saviynt EIC architecture and lead delivery from requirements through user acceptance testing and production cutover. I built Terraform utilities to standardize application migrations and led bulk onboarding and cutover. My clients include a specialty chemicals manufacturer and a multinational food and beverage company.</p></div></details>
-      <details class="work-row">
+        <div class="role-detail" id="pwc-migration">
+          <div class="preview-slot"></div>
+          <ol class="case-steps">
+            <li data-stage="Applications"><h3>What had to move</h3><p>At PwC in Gurugram, I lead Saviynt Enterprise Identity Cloud (EIC) delivery for clients in specialty chemicals and food and beverage. Applications needed to move into EIC in bulk.</p></li>
+            <li data-stage="Terraform"><h3>What I built</h3><p>I designed the EIC architecture and built Terraform utilities to standardize application migrations. That gave the team a common way to onboard applications in batches.</p></li>
+            <li data-stage="Cutover"><h3>How we cut over</h3><p>I led delivery from requirements through user acceptance testing and production cutover, coordinating bulk onboarding with the migration work.</p></li>
+          </ol>
+          <a class="project-link" href="#pwc-migration">Project link</a> <span class="link-status" role="status"></span>
+        </div>
+      </details>
+      <details class="work-row" name="project" data-shape="layers" data-company="Deloitte">
         <summary><span class="role-heading"><strong>Modernizing identity governance</strong><span>Deloitte Touche Tohmatsu Limited · Cyber Identity Consultant</span></span>
           <span class="role-date">May 2024 – May 2026</span><span class="disclosure-sign" aria-hidden="true"></span></summary>
-        <div class="role-detail"><p>In Gurugram, I led migrations from Saviynt SSM 5.5x to EIC for enterprise clients, including a US state power utility and a global quick-service restaurant chain. I hardened connectors, developed custom Java JARs, and automated access for employees joining, changing roles, and leaving. I also configured access reviews, segregation-of-duties policies, and audit reports.</p></div></details>
-      <details class="work-row">
+        <div class="role-detail" id="deloitte-governance">
+          <div class="preview-slot"></div>
+          <ol class="case-steps">
+            <li data-stage="Legacy SSM"><h3>Moving off legacy Saviynt</h3><p>In Gurugram, I led migrations from Saviynt Security Manager 5.5x to EIC. The clients included a US state power utility and a global quick-service restaurant chain.</p></li>
+            <li data-stage="Integrations"><h3>Reworking the integrations</h3><p>I hardened connectors, developed custom Java JARs, and automated access changes for employees joining, moving between roles, or leaving.</p></li>
+            <li data-stage="Reviews"><h3>Putting reviews into operation</h3><p>I configured access reviews, segregation-of-duties policies, and audit reports so reviewers could examine access and identify policy conflicts in EIC.</p></li>
+          </ol>
+          <a class="project-link" href="#deloitte-governance">Project link</a> <span class="link-status" role="status"></span>
+        </div>
+      </details>
+      <details class="work-row" name="project" data-shape="network" data-company="Wipro">
         <summary><span class="role-heading"><strong>Connector engineering</strong><span>Wipro Technologies Ltd · Senior Cyber Security Analyst</span></span>
           <span class="role-date">Dec 2021 – May 2024</span><span class="disclosure-sign" aria-hidden="true"></span></summary>
-        <div class="role-detail"><p>In Greater Noida, I migrated a global document technology company from Saviynt SSM to EIC. I upgraded the schema, re-baselined connectors, and led regression testing across development, UAT, and production. I also built REST and ADSI connectors and Java JARs, automated environment refreshes with shell scripts, and reported on certification status and access-policy violations.</p></div></details>
+        <div class="role-detail" id="wipro-connectors">
+          <div class="preview-slot"></div>
+          <ol class="case-steps">
+            <li data-stage="Schema"><h3>Preparing the new schema</h3><p>In Greater Noida, I worked on a global document technology company’s move from Saviynt SSM to EIC. I upgraded the schema and re-baselined its connectors.</p></li>
+            <li data-stage="Connectors"><h3>Connecting the applications</h3><p>I built REST and ADSI connectors and custom Java JARs. Shell scripts automated environment refreshes during the migration.</p></li>
+            <li data-stage="Validation"><h3>Testing across environments</h3><p>I led regression testing across development, UAT, and production. I also reported on certification status and access-policy violations.</p></li>
+          </ol>
+          <a class="project-link" href="#wipro-connectors">Project link</a> <span class="link-status" role="status"></span>
+        </div>
+      </details>
     </div>
   </section>
   <section class="editorial-section expertise" id="expertise" aria-labelledby="expertiseTitle"><div class="section-heading"><h2 id="expertiseTitle">Expertise</h2><p>5 years in enterprise identity governance</p></div>

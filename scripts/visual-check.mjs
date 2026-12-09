@@ -180,6 +180,36 @@ try {
     });
   }
 
+  for (const width of [390, 1280]) {
+    await withPage('project-studies-' + width, { viewport: { width, height: 800 }, reducedMotion: 'reduce' }, async page => {
+      for (const [slug, company] of [['wipro-connectors','Wipro'], ['deloitte-governance','Deloitte'], ['pwc-migration','PwC']]) {
+        await page.goto(new URL('#' + slug, BASE).href);
+        const row = page.locator('.work-row').filter({ has: page.locator('#' + slug) });
+        await page.waitForFunction(id => document.getElementById(id).parentElement.open, slug);
+        assert.equal(await row.locator('.case-steps li').count(), 3);
+        const caption = page.locator('.case-preview figcaption');
+        await page.waitForFunction(company => document.querySelector('.case-preview figcaption')?.textContent.startsWith(company), company);
+        if (width === 390) assert.ok(await row.locator('.preview-slot svg').isVisible());
+        else assert.ok(await page.locator('.preview-dock svg').isVisible());
+        const last = row.locator('.case-steps li').last();
+        await last.evaluate(el => window.scrollBy({top:el.getBoundingClientRect().top - innerHeight * .18, behavior:'instant'}));
+        const label = await last.getAttribute('data-stage');
+        await page.waitForFunction(label => document.querySelector('.case-preview figcaption').textContent.endsWith(label), label);
+        assert.equal(await caption.textContent(), company + ' / ' + label);
+      }
+      if (width === 1280) {
+        const deloitte = page.locator('[data-company="Deloitte"] summary');
+        await deloitte.hover();
+        await page.waitForFunction(() => document.querySelector('.case-preview figcaption').textContent.startsWith('Deloitte'));
+        await page.mouse.move(0, 0);
+        await deloitte.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => document.querySelector('[data-company="Deloitte"]').open);
+      }
+      await noOverflow(page, 'project stories');
+    });
+  }
+
   await withPage('particle-field', { viewport: { width: 1280, height: 800 } }, async page => {
     const canvas = page.locator('.particle-field canvas');
     const snapshot = () => canvas.evaluate(element => element.toDataURL());

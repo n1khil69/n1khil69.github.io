@@ -1,8 +1,10 @@
 import { initContactForm } from './ui/contact-form.js';
 import { initPortfolioMotion } from './ui/portfolio-motion.js';
+import { initProjectStudies } from './ui/project-studies.js';
 
 initPortfolioMotion();
 initContactForm();
+initProjectStudies(document.getElementById('experience'));
 
 const themeToggle = document.getElementById('themeToggle');
 function setTheme(theme) {
