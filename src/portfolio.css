@@ -30,7 +30,8 @@
 .mobile-menu__top { justify-content: space-between; }
 .mobile-menu nav a { display: block; border-top: 1px solid var(--line); padding: 12px 0; font-size: 22px; }
 
-.inline-link, .contact__intro .text-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; font-size: 15px; font-weight: 500; }
+.inline-link { display: inline-flex; }
+.inline-link, .contact__intro .text-link { align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; font-size: 15px; font-weight: 500; }
 .editorial-section { border-top: 1px solid var(--line); padding-block: clamp(28px,4.8vw,65px); }
 .editorial-section:not(.contact), .contact__layout {
   display: grid; grid-template-columns: minmax(0, .39fr) minmax(0, 1fr);

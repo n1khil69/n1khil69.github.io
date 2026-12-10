@@ -4,6 +4,8 @@ export function initContactForm() {
   if (!form) return;
   const submit = document.getElementById('contactSubmit');
   const status = document.getElementById('contactStatus');
+  const recovery = document.getElementById('contactRecovery');
+  const copyDraft = document.getElementById('copyContactDraft');
   const nameInput = form.elements.namedItem('name');
   const emailInput = form.elements.namedItem('email');
   const messageInput = form.elements.namedItem('message');
@@ -25,6 +27,7 @@ export function initContactForm() {
     const existingCard = form.querySelector('#deliveryCard');
     if (existingCard) existingCard.remove();
     submitLabel.textContent = 'Send message';
+    recovery.hidden = true;
     status.replaceChildren();
   }
 
@@ -32,8 +35,21 @@ export function initContactForm() {
     form.classList.remove('is-delivered');
     form.querySelector('#deliveryCard')?.remove();
     status.textContent = message;
+    recovery.hidden = false;
     submitLabel.textContent = 'Try again';
   }
+
+  copyDraft.addEventListener('click', async () => {
+    const draft = [messageInput.value.trim(), nameInput.value.trim(), emailInput.value.trim()].join('\n\n');
+    try {
+      await navigator.clipboard.writeText(draft);
+      status.textContent = 'Draft copied. Paste it into a LinkedIn message to Nikhil.';
+    } catch {
+      messageInput.focus();
+      messageInput.select();
+      status.textContent = 'Your message is selected. Copy it and paste it into a LinkedIn message to Nikhil.';
+    }
+  });
 
   function showDeliveryConfirmation() {
     const restoreFormFocus = form.contains(document.activeElement);
@@ -92,6 +108,7 @@ export function initContactForm() {
     }
 
     submitting = true;
+    recovery.hidden = true;
     submit.disabled = true;
     form.setAttribute('aria-busy', 'true');
     submitLabel.textContent = 'Sending message…';
@@ -118,10 +135,9 @@ export function initContactForm() {
         {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify(payload),
+          body: new URLSearchParams(payload),
           signal: controller.signal,
         }
       );
@@ -139,19 +155,19 @@ export function initContactForm() {
         showDeliveryConfirmation();
       } else if (typeof data?.message === 'string' && /activat/i.test(data.message)) {
         showDeliveryFailure(
-          'The contact form is temporarily unavailable. Your message has not been confirmed. Your note is still here; please try again later.'
+          'The contact form is awaiting activation. You can copy your draft for LinkedIn or try again later.'
         );
       } else {
         showDeliveryFailure(
-          'The delivery service did not confirm your message. Your note is still here. Please try again.'
+          'The delivery service did not confirm your message. You can copy your draft for LinkedIn or try again.'
         );
       }
     } catch {
       if (requestId !== requestSequence) return;
       showDeliveryFailure(
         timedOut
-          ? 'The request timed out before delivery could be confirmed. Your note is still here. Please try again.'
-          : 'We could not confirm delivery because the connection failed. Your note is still here. Please try again.'
+          ? 'The delivery service timed out. Delivery is unconfirmed. You can copy your draft for LinkedIn or try again.'
+          : 'The connection failed before delivery was confirmed. You can copy your draft for LinkedIn or try again.'
       );
     } finally {
       clearTimeout(timeout);

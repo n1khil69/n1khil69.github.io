@@ -38,8 +38,8 @@ The contact form posts to FormSubmit for `nikhil.sharma275@gmail.com`.
 JavaScript uses its AJAX endpoint with a 20-second timeout; without JavaScript
 the form uses a native HTTPS POST. The site includes a honeypot and browser
 validation. A celebration appears only after an explicit successful response.
-Failure, activation, and uncertain delivery states preserve the visitor's note,
-enable retry without displaying a direct email address. No API key or server secret is included.
+If delivery is unconfirmed, the visitor can retry or copy the current draft
+and send it via LinkedIn. Copying a draft leaves the form editable.
 
 **One-time activation is required.** Submit the form from the deployed site,
 then open FormSubmit's confirmation email in the recipient inbox and activate

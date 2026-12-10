@@ -91,6 +91,10 @@ async function checkContactMarkup(page) {
     'the form disables provider spam protection');
   assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
   assert.equal(await page.locator('.contact__form-link').getAttribute('href'), '#contactForm');
+  const gap = await page.locator('.contact__intro').evaluate(intro =>
+    intro.querySelector('.contact__linkedin').getBoundingClientRect().top -
+    intro.querySelector('.contact__form-link').getBoundingClientRect().bottom);
+  assert.ok(gap >= 4, 'contact links need separate rows and a gap');
   const linkedIn = page.locator('a[href*="linkedin.com/"]');
   assert.ok(await linkedIn.count(), 'LinkedIn link is missing');
   for (const link of await linkedIn.all()) assert.equal(await link.getAttribute('href'), LINKEDIN);
@@ -112,11 +116,13 @@ async function checkContactSubmission(page) {
   await page.locator('#contactMessage').fill('Mock message: typography and identity.');
   await page.locator('#contactSubmit').click();
   await expectText(page,'#contactStatus','did not confirm');
+  assert.ok(await page.locator('#copyContactDraft').isVisible());
   assert.ok(await page.locator('#contactSubmit').isEnabled());
   assert.equal(await page.locator('#deliveryCard').count(),0);
   await page.locator('#contactSubmit').click();
   const confirmation = page.locator('#deliveryCard');
   await confirmation.waitFor({state:'visible'});
+  assert.ok(await page.locator('#contactRecovery').isHidden());
   assert.ok(await confirmation.getByRole('heading').isVisible());
   assert.equal(submissions,2);
   await confirmation.getByRole('button', { name: 'Send another note' }).click();

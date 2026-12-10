@@ -8,6 +8,7 @@
 .contact__intro p { max-width: 34ch; margin-top: 18px; color: var(--muted); }
 .contact__intro .text-link { display: flex; }
 .contact__form-link { margin-top: 10px; }
+.contact__linkedin { margin-top: 4px; }
 .contact-form { min-width: 0; }
 .contact-form__trap { display: none; }
 
@@ -40,6 +41,12 @@
 .contact-form__footer a { text-decoration: underline; text-underline-offset: 3px; }
 .contact-form__status { margin-top: 15px; color: var(--accent); font-size: 14px; }
 .contact-form__status:empty { margin: 0; }
+.contact-recovery { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; }
+.contact-recovery button, .contact-recovery a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0;
+  border: 0; background: transparent; color: var(--foreground); font: inherit;
+  text-decoration: underline; text-underline-offset: 4px;
+}
 
 .contact-form.is-delivered > :not(.delivery-card) { display: none; }
 .delivery-card {
