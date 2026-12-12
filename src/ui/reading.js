@@ -33,6 +33,10 @@ function element(tag, text) {
   return node;
 }
 
+function projectHash(row) {
+  return '#' + row.querySelector('.role-detail').id;
+}
+
 function prepareReadingViews(rows) {
   rows.forEach((row, i) => {
     const project = projects[i];
@@ -43,7 +47,7 @@ function prepareReadingViews(rows) {
 
     const job = document.createElement('section');
     const link = element('a', row.querySelector('.role-heading > span').textContent);
-    link.href = row.querySelector('.project-link').hash;
+    link.href = projectHash(row);
     const heading = element('h3', '');
     heading.append(link);
     job.append(heading, element('small', row.querySelector('.role-date').textContent), element('p', project.summary));
@@ -55,7 +59,7 @@ function prepareReadingViews(rows) {
     for (const [skill, index] of related[i]) {
       const row = rows[index];
       const link = element('a', skill + ' → ' + row.dataset.company);
-      link.href = row.querySelector('.project-link').hash;
+      link.href = projectHash(row);
       links.append(link);
     }
     body.append(links);
@@ -117,7 +121,7 @@ function initCommands(rows, chapters) {
   const add = (title, label, action, keywords = '') => items.push({title, label, action, keywords});
   chapters.forEach(link => add(link.textContent, 'Chapter', link.hash));
   rows.forEach(row => add(row.querySelector('strong').textContent, row.dataset.company,
-    row.querySelector('.project-link').hash, row.querySelector('.technical-details').textContent));
+    projectHash(row), row.querySelector('.technical-details').textContent));
   all('.expertise-item').forEach(item => add(item.querySelector('h3').textContent, 'Expertise', () => {
     if (!$('.resume').hidden) $('.resume-switch').click();
     item.open = true;

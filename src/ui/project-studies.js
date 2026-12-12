@@ -144,24 +144,6 @@ export function initProjectStudies(section) {
     summary.addEventListener('focus', () => { focused = row; schedule(); });
     summary.addEventListener('blur', () => { focused = null; schedule(); });
     row.addEventListener('toggle', () => { syncTimeline(); schedule(); });
-    const link = row.querySelector('.project-link');
-    if (navigator.clipboard?.writeText) {
-      link.textContent = 'Copy project link';
-      link.addEventListener('click', async event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        const status = row.querySelector('.link-status');
-        const url = new URL(location.pathname, location.origin);
-        url.hash = link.hash;
-        try {
-          await navigator.clipboard.writeText(url.href);
-          status.textContent = 'Link copied';
-        } catch {
-          location.hash = link.hash;
-          status.textContent = 'Use the link in your address bar';
-        }
-      });
-    }
   }
   window.addEventListener('hashchange', () => openLinkedStudy());
   window.addEventListener('scroll', schedule, {passive:true});
