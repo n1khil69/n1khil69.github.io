@@ -176,6 +176,7 @@ try {
       assert.equal(await page.locator('.work-row').count(), 3);
       assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
       await page.locator('#themeToggle').click();
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
       assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
       await noOverflow(page, 'dark theme');
       await page.reload({ waitUntil: 'networkidle' });
@@ -232,12 +233,55 @@ try {
     });
   }
 
+  for (const width of [320, 1280]) {
+    await withPage('reading-' + width, {viewport:{width, height:800}, hasTouch:width < 740}, async page => {
+      const resume = page.locator('.resume-switch');
+      await resume.click();
+      assert.ok(await page.locator('main').isHidden());
+      assert.equal(await page.locator('.resume-roles section').count(), 3);
+      await noOverflow(page, 'résumé view');
+      const download = page.waitForEvent('download', {timeout:25000});
+      await page.locator('.resume a[download]').click();
+      assert.equal((await download).suggestedFilename(), 'Nikhil-Sharma.pdf');
+      const pdf = await page.request.get(new URL('/Nikhil-Sharma.pdf', BASE).href);
+      assert.equal((await pdf.body()).subarray(0,5).toString(), '%PDF-');
+      await page.keyboard.press('Control+k');
+      const search = page.locator('.commands input');
+      await search.fill('Terraform');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => location.hash === '#pwc-migration');
+      assert.ok(await page.locator('#pwc-migration').isVisible());
+      assert.ok(await page.locator('.resume').isHidden());
+      await page.locator('.notes-switch').click();
+      assert.ok(await page.locator('#pwc-migration .annotation').isVisible());
+      await page.locator('.expertise-item').nth(1).locator('summary').click();
+      await page.locator('.skill-links a').filter({hasText:'REST'}).click();
+      assert.ok(await page.locator('#wipro-connectors .annotation').isVisible());
+      await page.locator('.chapters button').click();
+      await search.fill('no such project');
+      await expectText(page, '.commands [role=status]', 'No matches');
+      await search.fill('Java');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => location.hash === '#deloitte-governance');
+      await page.locator('.chapters a[href="#contact"]').click();
+      await page.waitForFunction(() => document.querySelector('.chapters [aria-current]')?.hash === '#contact');
+      await noOverflow(page, 'reading tools');
+    });
+  }
+
   await withPage('particle-field', { viewport: { width: 1280, height: 800 } }, async page => {
     const canvas = page.locator('.particle-field canvas');
     const snapshot = () => canvas.evaluate(element => element.toDataURL());
     const changesFrom = before => page.waitForFunction(image =>
       document.querySelector('.particle-field canvas').toDataURL() !== image, before, { polling: 120 });
     await changesFrom(await snapshot());
+    const unfold = page.locator('.unfold');
+    await unfold.focus();
+    await page.keyboard.down('Space');
+    assert.equal(await unfold.getAttribute('aria-pressed'), 'true');
+    await page.keyboard.up('Space');
+    assert.equal(await unfold.getAttribute('aria-pressed'), 'false');
     await page.waitForTimeout(1700);
     // Verify another transition after the opening has settled, with no pointer input.
     await changesFrom(await snapshot());

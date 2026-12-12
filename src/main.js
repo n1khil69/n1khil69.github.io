@@ -1,8 +1,12 @@
 import { initContactForm } from './ui/contact-form.js';
 import { initPortfolioMotion } from './ui/portfolio-motion.js';
 import { initProjectStudies } from './ui/project-studies.js';
+import { initReading } from './ui/reading.js';
+import { revealTheme, initStrand } from './ui/strand.js';
 
+initReading();
 initPortfolioMotion();
+initStrand();
 initContactForm();
 initProjectStudies(document.getElementById('experience'));
 
@@ -20,7 +24,7 @@ try { savedTheme = localStorage.getItem('portfolio-theme'); } catch { /* Optiona
 setTheme(savedTheme);
 themeToggle.addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  setTheme(next);
+  revealTheme(themeToggle, () => setTheme(next));
   try { localStorage.setItem('portfolio-theme', next); } catch { /* Keep session state. */ }
 });
 

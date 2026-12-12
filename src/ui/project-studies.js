@@ -99,26 +99,46 @@ export function initProjectStudies(section) {
       else stop.removeAttribute('aria-current');
     }
   }
-  function openLinkedStudy(moveFocus = false) {
+  function openLinkedStudy(moveFocus = false, from) {
     const target = document.getElementById(location.hash.slice(1));
     if (!target?.matches('.work-row > .role-detail')) return;
     target.parentElement.open = true;
     hovered = focused = null;
     if (moveFocus) target.parentElement.querySelector(':scope > summary').focus({preventScroll:true});
     target.parentElement.scrollIntoView({behavior:'instant', block:'start'});
+    if (from) transitionTitle(target.parentElement, from);
     syncTimeline();
     schedule();
   }
-  for (const link of [...stops, ...section.querySelectorAll('.next-study')]) {
-    link.addEventListener('click', event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-      openLinkedStudy(true);
-    });
+  function transitionTitle(row, from) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('paused')) return;
+    const title = row.querySelector('strong');
+    const to = title.getBoundingClientRect();
+    const distance = Math.max(-90, Math.min(90, from.top - to.top));
+    title.animate([
+      {transform:'translateY(' + distance + 'px) scale(.91)', opacity:.25, transformOrigin:'left'},
+      {transform:'none', opacity:1, transformOrigin:'left'}
+    ], {duration:420, easing:'cubic-bezier(.22,.75,.18,1)'});
   }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.career-timeline a, .next-study, .skill-links a, .resume-roles a, .results a');
+    if (!link || !document.getElementById(link.hash.slice(1))?.matches('.role-detail')) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    openLinkedStudy(true, link.getBoundingClientRect());
+  });
   for (const row of rows) {
     const summary = row.querySelector('summary');
+    summary.addEventListener('click', event => {
+      if (row.open) return;
+      event.preventDefault();
+      const from = summary.getBoundingClientRect();
+      row.open = true;
+      const to = summary.getBoundingClientRect();
+      if (to.top < 0 || to.bottom > innerHeight * .65) row.scrollIntoView({behavior:'instant', block:'start'});
+      transitionTitle(row, from);
+    });
     summary.addEventListener('pointerenter', () => { if (hover.matches) { hovered = row; schedule(); } });
     summary.addEventListener('pointerleave', () => { hovered = null; schedule(); });
     summary.addEventListener('focus', () => { focused = row; schedule(); });

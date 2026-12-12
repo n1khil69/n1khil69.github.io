@@ -18,13 +18,19 @@ npm run og       # regenerate the social card and icons
 ```
 
 The browser entry uses vanilla HTML, CSS, and JavaScript with no third-party
-runtime libraries. Vite handles development and production builds. Google Fonts
-provides Barlow Condensed, DM Sans, and IBM Plex Mono with system fallbacks.
+runtime libraries. Vite bundles Instrument Sans and IBM Plex Mono locally via
+Fontsource. The font licenses are in `public/fonts/`.
 
 ## Interactions
 
-- Expand work history entries to read about each role.
-- Expand expertise with native disclosure controls.
+- Hold the rotating knot with a pointer, Space or Enter to see how identities,
+  roles and applications connect. Pause motion or use reduced motion for a still view.
+- Scroll to follow the knot into the chapter index. Fast scrolling briefly expands
+  the index. Select the NS mark to search, or use Ctrl+K or Command+K anywhere.
+- Search by project, skill or employer. Arrow keys and Enter navigate results.
+- Open a project, toggle annotations, or follow a skill link to related work.
+- Select Résumé view for a concise profile and a downloadable one-page PDF.
+  Keep `public/Nikhil-Sharma.pdf` up to date when changing the profile.
 - Switch between light and dark themes; the preference is saved when storage is available.
 - Open the navigation dialog; Escape dismisses it.
 - Send a message through the contact form.
@@ -83,7 +89,9 @@ use its output or a workflow run to confirm the result.
 ## Source map
 
 - `index.html`: profile content, semantic sections, disclosures, and dialog.
-- `styles.css`: shared theme tokens, typography, buttons, motion, and 404 styles.
+- `styles.css`: local fonts, shared theme tokens, typography, buttons, motion, and 404 styles.
+- `src/ui/reading.js` and `reading.css`: chapter index, search, résumé view and annotations.
+- `src/ui/particle-field.js` and `strand.js`: hero, theme transition, scroll path and footer.
 - `src/main.js`: navigation, themes, and legacy redirects.
 - `src/portfolio.css`: responsive sections and print rules.
 - `src/ui/contact-form.js`: confirmed provider success, retry, and in-form failure recovery.

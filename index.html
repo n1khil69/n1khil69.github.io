@@ -29,11 +29,9 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/portfolio.css">
 <link rel="stylesheet" href="/src/ui/portfolio-motion.css">
+<link rel="stylesheet" href="/src/ui/reading.css">
 <script>
 try {
   if (localStorage.getItem('portfolio-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
@@ -41,7 +39,7 @@ try {
 </script>
 <noscript><style>
 
-  .theme-toggle,.menu-toggle{display:none}
+  .theme-toggle,.menu-toggle,.enhanced,.signature,.strand{display:none!important}
   @media(max-width:850px){.header-inner{flex-wrap:wrap;padding-block:12px}.desktop-nav{display:flex;flex-wrap:wrap;gap:8px 16px;flex-basis:100%}.header-actions{display:none}}
 .particle-field,.hero-foot button{display:none}.hero-stage{min-height:0}
 </style></noscript>
@@ -85,9 +83,11 @@ try {
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header" id="siteHeader">
   <div class="header-inner">
-    <a class="brand" href="#top" aria-label="Nikhil Sharma, back to top">Nikhil Sharma</a>
+    <a class="brand" href="#top" aria-label="Nikhil Sharma, back to top"><span class="initials">N<i>S</i></span></a>
     <nav class="desktop-nav" aria-label="Main navigation"><a href="#about">Profile</a><a href="#experience">Work</a><a href="#expertise">Expertise</a><a href="#credentials">Credentials</a><noscript><a href="#contact">Contact</a></noscript></nav>
     <div class="header-actions">
+      <button class="resume-switch enhanced" type="button" aria-pressed="false">Résumé view</button>
+      <button class="find enhanced" type="button" aria-label="Search portfolio" aria-keyshortcuts="Control+k Meta+k" title="Search portfolio (Ctrl or ⌘ + K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg></button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme"><i aria-hidden="true"></i><span>Dark mode</span></button>
       <a class="header-contact" href="#contact">Contact</a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span></button>
@@ -98,6 +98,19 @@ try {
   <div class="mobile-menu__top"><span class="eyebrow" id="menuTitle">Navigation</span><button id="menuClose" type="button" aria-label="Close menu">Close ×</button></div>
   <nav aria-label="Main navigation"><a href="#about">Profile</a><a href="#experience">Work</a><a href="#expertise">Expertise</a><a href="#credentials">Credentials</a><a href="#contact">Contact</a></nav>
 </dialog>
+<dialog class="commands" aria-label="Portfolio search">
+  <div class="command-bar">
+    <input type="search" aria-label="Search projects, skills and actions" placeholder="Search projects, skills and actions" autocomplete="off" autofocus>
+    <button type="button" aria-label="Close search">Esc</button>
+  </div>
+  <div class="results"></div>
+  <p role="status"></p>
+</dialog>
+<nav class="chapters enhanced" aria-label="Chapters" hidden>
+  <button type="button" aria-label="Open portfolio index" aria-haspopup="dialog"><span class="initials">N<i>S</i></span></button>
+  <div class="chapter-links"></div>
+</nav>
+<canvas class="strand" aria-hidden="true"></canvas>
 <main id="main" tabindex="-1">
   <section class="intro" id="top" aria-labelledby="heroTitle">
     <div class="page-width" id="about">
@@ -107,7 +120,9 @@ try {
           <p class="hero-bio">I design identity systems at PwC and build the tools that move enterprise applications into Saviynt.</p>
           <a class="hero-link" href="#experience">Explore my work <span aria-hidden="true">↘</span></a>
         </div>
-        <div class="particle-field" aria-hidden="true"><canvas></canvas></div>
+        <div class="particle-field"><canvas aria-hidden="true"></canvas>
+          <button type="button" class="unfold" aria-label="Hold to unfold the connections between identities, roles and applications" aria-pressed="false" hidden><span>Hold to unfold</span></button>
+        </div>
       </div>
       <div class="hero-foot"><span>Senior Associate · PwC</span><span>Gurugram, India</span><button type="button" id="typePlayback" hidden>Pause motion</button></div>
     </div>
@@ -118,7 +133,9 @@ try {
         <a href="#wipro-connectors"><time datetime="2021-12">2021</time>Wipro</a>
         <a href="#deloitte-governance"><time datetime="2024-05">2024</time>Deloitte</a>
         <a href="#pwc-migration"><time datetime="2026-06">2026</time>PwC</a>
-      </nav><div class="preview-dock"></div></div>
+      </nav><div class="preview-dock"></div>
+      <button type="button" class="notes-switch enhanced" aria-pressed="false">Show annotations</button>
+    </div>
     <div class="work-list">
       <details class="work-row" name="project" data-shape="streams" data-company="PwC" open>
         <summary><span class="role-heading"><strong>Bulk application migration</strong><span>PwC Acceleration Center India · Senior Associate, Identity and Access Management</span></span>
@@ -219,6 +236,16 @@ try {
     </form>
     </div></section>
 </main>
+<article class="resume page-width" hidden tabindex="-1" aria-label="Résumé">
+  <header><div><h1>Nikhil <em>Sharma</em></h1><p>Identity governance engineer · Gurugram, India</p></div>
+    <div class="resume-actions"><a href="/Nikhil-Sharma.pdf" download>Download PDF ↓</a><a href="#contact">Contact ↗</a></div>
+  </header>
+  <div class="resume-part"><h2>Experience</h2><div class="resume-roles"></div></div>
+  <div class="resume-part"><h2>Skills</h2><p>Saviynt EIC and SSM · Lifecycle automation · Access certification · Segregation of duties · REST · ADSI · Microsoft Graph API · Terraform · Java · Python · PowerShell · SQL · Azure DevOps</p></div>
+  <div class="resume-part"><h2>Credentials</h2><div class="resume-credentials"></div></div>
+  <div class="resume-part"><h2>Contact</h2><div class="resume-actions"><button type="button" class="copy-email">Copy email</button><a href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="#top">Back to portfolio ↑</a></div></div>
+</article>
+<div class="signature" aria-hidden="true"><canvas></canvas></div>
 <footer class="footer page-width"><small>© 2026 Nikhil Sharma</small><nav aria-label="Social profiles"><a href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/n1khil69" target="_blank" rel="noopener noreferrer">GitHub</a><a href="#top">Back to top</a></nav></footer>
 <script type="module" src="/src/main.js"></script>
 </body>

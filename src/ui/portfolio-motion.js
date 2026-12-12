@@ -45,7 +45,7 @@ function kineticType(element) {
     });
   }
   function track(event) {
-    if (reduced.matches) return;
+    if (reduced.matches || document.body.classList.contains('paused')) return;
     if (!bounds.length) bounds = letters.map(glyph => {
       const rect = glyph.getBoundingClientRect();
       return {x:rect.left + rect.width / 2, y:rect.top + rect.height / 2};
@@ -90,6 +90,15 @@ function revealExpertise() {
 
 export function initPortfolioMotion() {
   initParticleField(document.querySelector('.particle-field'), reduced);
+  const name = document.getElementById('heroTitle');
+  name.addEventListener('pointermove', event => {
+    if (reduced.matches || event.pointerType === 'touch' || document.body.classList.contains('paused')) return;
+    const rect = name.getBoundingClientRect();
+    name.style.setProperty('--light-x', (rect.left + rect.width / 2 - event.clientX) * .05 + 'px');
+    name.style.setProperty('--light-y', (rect.top + rect.height / 2 - event.clientY) * .06 + 7 + 'px');
+    name.classList.add('lit');
+  });
+  name.addEventListener('pointerleave', () => name.classList.remove('lit'));
   revealExpertise();
 
   const arrivals = new IntersectionObserver(entries => {

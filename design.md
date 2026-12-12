@@ -2,10 +2,11 @@
 
 ## Visual direction
 
-Nikhil's name and role sit beside a rotating particle knot. Scrolling unfolds
-the knot into three layers, and pointer movement adjusts the viewing angle.
-The motion can be paused and respects the reduced-motion preference. Selected
-work leads with the engineering problem at each employer.
+Nikhil's name and role sit beside a rotating particle knot. Holding the knot
+reveals a network of identities, roles and applications. Scrolling draws the
+particles along the lower rule and into the numbered chapter index. A line
+in the margin ends at the contact link. The footer assembles the NS initials.
+Motion can be paused and respects the reduced-motion preference.
 
 ## Active architecture
 
@@ -17,6 +18,9 @@ runtime libraries: animation, interaction, and scrolling use browser APIs.
 | `styles.css` | Shared theme tokens, typography, interaction states, and 404 styles |
 | `src/main.js` | Navigation dialog, theme preference, and legacy bookmark redirects |
 | `src/portfolio.css` | Page layout, responsive sections, typography, and print rules |
+| `src/ui/reading.js` | Search, chapter links, annotations, skills and résumé view |
+| `src/ui/strand.js` | Margin line, footer signature and theme transition mask |
+| `src/ui/particle-field.js` | Hero geometry, playback and hold interaction |
 | `scripts/make-og.mjs` | Generates the share card and app icons |
 | `src/ui/contact-form.js` | Contact submission, verified provider success, failure/retry, and in-form failure recovery |
 | `404.html` | Script-free error page sharing the visual language |
