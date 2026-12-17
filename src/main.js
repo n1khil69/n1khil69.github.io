@@ -1,11 +1,12 @@
 import { initContactForm } from './ui/contact-form.js';
-import { initPortfolioMotion } from './ui/portfolio-motion.js';
+import { initTypography } from './art/interaction.ts';
+import { initIdentityPrint } from './art/identity-print.ts';
 import { initProjectStudies } from './ui/project-studies.js';
 import { initReading } from './ui/reading.js';
 import { revealTheme, initStrand } from './ui/strand.js';
 
-initReading();
-initPortfolioMotion();
+initReading(initTypography());
+initIdentityPrint();
 initStrand();
 initContactForm();
 initProjectStudies(document.getElementById('experience'));
@@ -85,3 +86,20 @@ function routeLegacyHash() {
 }
 window.addEventListener('hashchange', routeLegacyHash);
 routeLegacyHash();
+
+const clock = document.getElementById('localTime');
+const local = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', hour12:false });
+function updateTime() {
+  clock.textContent = local.format(new Date()) + ' IST';
+}
+updateTime();
+setInterval(updateTime, 15000);
+
+const reveal = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('arrived');
+    reveal.unobserve(entry.target);
+  }
+});
+document.querySelectorAll('.section-heading, .work-row, .contact__intro').forEach(item => reveal.observe(item));

@@ -33,7 +33,7 @@ export function initStrand() {
   function drawMark(amount, color) {
     ink.clearRect(0,0,fw,fh);
     ink.fillStyle = color;
-    const scale = Math.min(fw / 370, fh / 212);
+    const scale = Math.min(fw / 440, fh / 240);
     const radius = Math.max(1, scale * 1.15);
     dots.forEach(([x,y,a,b]) => {
       const px = fw / 2 + x * scale + (1 - amount) * (a * fw - fw * .5);
@@ -100,16 +100,14 @@ export function initStrand() {
   resize();
 }
 
-// Rasterize only once. Offset the S to echo the mixed type in the wordmark.
+// Sample the same outline used in the header so both marks stay in sync.
 function sampleInitials() {
   const mask = document.createElement('canvas');
   mask.width = 320;
   mask.height = 200;
   const ctx = mask.getContext('2d', {willReadFrequently:true});
-  ctx.font = 'bold 186px Arial';
-  ctx.fillText('N',40,165);
-  ctx.font = 'italic 210px Georgia,serif';
-  ctx.fillText('S',153,167);
+  ctx.setTransform(4,0,0,4,12,20);
+  ctx.fill(new Path2D(document.querySelector('#ns path').getAttribute('d')));
   const data = ctx.getImageData(0,0,320,200).data;
   const dots = [];
   for (let y=0; y<200; y+=1.35) {

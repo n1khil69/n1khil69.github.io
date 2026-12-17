@@ -88,7 +88,7 @@ function initResume() {
     $('main').hidden = show;
     document.body.classList.toggle('reading-resume', show);
     button.setAttribute('aria-pressed', String(show));
-    button.textContent = show ? 'Portfolio' : 'Résumé view';
+    button.querySelector('span').textContent = show ? 'Portfolio' : 'Résumé';
     if (restore) window.scrollTo({top: show ? 0 : position, behavior:'instant'});
     document.dispatchEvent(new Event('readingchange'));
   }
@@ -194,7 +194,7 @@ function initCommands(rows, chapters) {
   });
 }
 
-function initChapters(links) {
+function initChapters(links, moveTitle) {
   const nav = $('.chapters');
   const sections = all('main > section');
   const container = $('.chapter-links');
@@ -202,7 +202,7 @@ function initChapters(links) {
     const entry = element('a', '');
     entry.href = link.hash;
     entry.setAttribute('aria-label', link.textContent);
-    entry.append(element('small', '0' + (i + 1)), element('span', link.textContent));
+    entry.append(element('small', '0' + i), element('span', link.textContent));
     container.append(entry);
     return entry;
   });
@@ -219,8 +219,11 @@ function initChapters(links) {
   }
   function update(now) {
     frame = 0;
-    nav.hidden = $('main').hidden || scrollY < sections[0].offsetHeight * .55;
-    if (nav.hidden) { reset(); return; }
+    const progress = Math.min(1, Math.max(0, scrollY / (sections[0].offsetHeight * .55 || 1)));
+    nav.hidden = $('main').hidden;
+    nav.setAttribute('aria-hidden',String(progress < 1));
+    if (!nav.hidden) moveTitle(progress);
+    if (nav.hidden || progress < 1) { reset(); return; }
     let active = 0;
     sections.forEach((section, i) => {
       if (section.getBoundingClientRect().top <= innerHeight * .36) active = i;
@@ -250,11 +253,11 @@ function initChapters(links) {
   schedule();
 }
 
-export function initReading() {
+export function initReading(moveTitle) {
   const rows = all('.work-row');
   const links = all('#mobileMenu nav a');
   prepareReadingViews(rows);
   initResume();
   initCommands(rows, links);
-  initChapters(links);
+  initChapters(links, moveTitle);
 }

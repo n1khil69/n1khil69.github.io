@@ -39,6 +39,33 @@ async function focused(page, selector) {
   return page.locator(selector).evaluate(element => element === document.activeElement);
 }
 
+async function checkHeroText(page) {
+  const title = page.locator('#heroTitle');
+  assert.ok(await title.isVisible(), 'hero heading is missing');
+  const words = await title.locator(':scope > span').allTextContents();
+  assert.deepEqual(words.map(word => word.trim().replace(/\.$/, '')), ['Nikhil', 'Sharma'],
+    'both names must remain native text without the lens');
+}
+
+async function checkStaticLens(page) {
+  const lens = page.locator('canvas.glass-lens');
+  const sample = () => lens.evaluate(canvas => {
+    const {x, y} = canvas.getBoundingClientRect();
+    return {x, y, image:canvas.toDataURL()};
+  });
+  const before = await lens.isVisible() ? await sample() : null;
+  const box = await page.locator('#heroTitle').boundingBox();
+  await page.mouse.move(box.x + box.width * .25, box.y + box.height * .5);
+  await page.waitForTimeout(280);
+  if (!before) {
+    assert.ok(await lens.isHidden(), 'pointer movement revealed a disabled lens');
+    return;
+  }
+  const after = await sample();
+  assert.ok(before.x === after.x && before.y === after.y && before.image === after.image,
+    'the lens moved or redrew while motion was disabled');
+}
+
 async function capturePage(page, name) {
   // Bypass smooth scrolling during capture. Each section gets a frame for its
   // arrival animation to register before taking the full-page image.
@@ -156,7 +183,7 @@ try {
   for (const viewport of viewports) {
     const { name, width, height } = viewport;
     await withPage(name, { viewport: { width, height }, hasTouch: width < 761 }, async page => {
-      assert.ok(await page.locator('#heroTitle').isVisible(), 'hero is missing');
+      await checkHeroText(page);
       assert.equal(await page.locator('#experience + #expertise').count(), 1, 'expertise should follow work history');
       await page.evaluate(() => { document.activeElement.blur(); window.scrollTo({top:0, behavior:'instant'}); });
       const headlineFits = await page.locator('#heroTitle').evaluate(el => el.scrollWidth <= el.clientWidth + 1);
@@ -165,6 +192,11 @@ try {
         assert.ok(await page.locator(`#${id}`).isVisible(), `${id} section is missing`);
       }
       await noOverflow(page, 'initial page');
+      // Playwright's animations option does not finish a GSAP entrance.
+      await page.waitForFunction(() => {
+        const lens = document.querySelector('.glass-lens');
+        return lens.hidden || lens.getBoundingClientRect().width >= lens.clientWidth - 1;
+      });
       await page.screenshot({ path: `${SHOTS}/${name}-top.png`, animations: 'disabled' });
       await checkMobileMenu(page);
       const disclosure = page.locator('.expertise-item').nth(1);
@@ -214,6 +246,13 @@ try {
         await page.waitForFunction(() => document.querySelector('[data-company="Deloitte"]').open);
       }
       await page.locator('.career-timeline a[href="#pwc-migration"]').click();
+      for (const stage of [1, 2, 0]) {
+        const trigger = page.locator('.drawing-steps button').nth(stage);
+        await trigger.click();
+        await page.waitForFunction(index => document.querySelectorAll('.drawing-steps button')[index]
+          .getAttribute('aria-current') === 'step', stage);
+        assert.ok(await page.locator('#pwc-migration .case-steps li').nth(stage).evaluate(el => el.hasAttribute('data-reading')));
+      }
       const technical = page.locator('#pwc-migration .technical-details');
       await technical.locator('summary').focus();
       await page.keyboard.press('Enter');
@@ -270,39 +309,80 @@ try {
     });
   }
 
-  await withPage('particle-field', { viewport: { width: 1280, height: 800 } }, async page => {
-    const canvas = page.locator('.particle-field canvas');
-    const snapshot = () => canvas.evaluate(element => element.toDataURL());
-    const changesFrom = before => page.waitForFunction(image =>
-      document.querySelector('.particle-field canvas').toDataURL() !== image, before, { polling: 120 });
-    await changesFrom(await snapshot());
-    const unfold = page.locator('.unfold');
-    await unfold.focus();
-    await page.keyboard.down('Space');
-    assert.equal(await unfold.getAttribute('aria-pressed'), 'true');
-    await page.keyboard.up('Space');
-    assert.equal(await unfold.getAttribute('aria-pressed'), 'false');
-    await page.waitForTimeout(1700);
-    // Verify another transition after the opening has settled, with no pointer input.
-    await changesFrom(await snapshot());
+  await withPage('without-webgl', {viewport:{width:390,height:844}}, async page => {
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        return type === 'webgl2' ? null : original.call(this, type, ...args);
+      };
+    });
+    await page.reload({waitUntil:'networkidle'});
+    await checkHeroText(page);
+    assert.ok(await page.locator('.glass-lens').isHidden(), 'a blank canvas obscures the heading without WebGL2');
+    await noOverflow(page, 'WebGL fallback');
+    await page.screenshot({path:`${SHOTS}/without-webgl.png`});
+    await checkMobileMenu(page);
+  });
+
+  await withPage('glass-lens', { viewport: { width: 1280, height: 800 } }, async page => {
+    const lens = page.locator('canvas.glass-lens');
+    await lens.waitFor({state:'visible'});
+    const idle = await lens.evaluate(canvas => {
+      const {x, y} = canvas.getBoundingClientRect();
+      return {x, y, image:canvas.toDataURL()};
+    });
+    // Detect idle movement without any mouse input, whether the renderer
+    // moves the canvas itself or changes the refraction inside it.
+    await page.waitForFunction(before => {
+      const canvas = document.querySelector('canvas.glass-lens');
+      const {x, y} = canvas.getBoundingClientRect();
+      return before.x !== x || before.y !== y || before.image !== canvas.toDataURL();
+    }, idle, {polling:120});
+
+    async function trackPointer(fraction) {
+      const title = await page.locator('#heroTitle').boundingBox();
+      const x = title.x + title.width * fraction;
+      const y = title.y + title.height * .5;
+      await page.mouse.move(x, y);
+      await page.waitForFunction(({x,y,radius}) => {
+        const lens = document.querySelector('canvas.glass-lens').getBoundingClientRect();
+        return Math.hypot(lens.x + lens.width/2 - x, lens.y + lens.height/2 - y) < radius;
+      }, {x,y,radius:title.width * .12});
+    }
+    await trackPointer(.28);
+    await trackPointer(.72);
+    await page.screenshot({path:`${SHOTS}/lens-pointer.png`});
     await page.getByRole('button', { name: 'Pause motion' }).click();
-    const paused = await snapshot();
-    await page.waitForTimeout(220);
-    assert.equal(await snapshot(), paused, 'pause should freeze the current frame');
+    await checkStaticLens(page);
     await page.getByRole('button', { name: 'Play motion' }).click();
-    await changesFrom(paused);
+    await trackPointer(.28);
+    await trackPointer(.72);
+    const title = page.locator('#heroTitle');
+    const start = await title.boundingBox();
+    await page.evaluate(() => window.scrollTo({top:innerHeight*.3,behavior:'instant'}));
+    await lens.waitFor({state:'hidden'});
+    assert.ok((await title.boundingBox()).width < start.width*.7, 'the heading did not shrink on scroll');
+    await page.evaluate(() => window.scrollTo({top:innerHeight,behavior:'instant'}));
+    await page.locator('.chapters button').waitFor({state:'visible'});
+    await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+    await lens.waitFor({state:'visible'});
+    for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]) {
+      await page.setViewportSize(viewport);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await lens.evaluate(canvas => canvas.getContext('webgl2').getError()),0,
+        'lens texture failed to resize');
+      await noOverflow(page,'resized heading');
+    }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#typePlayback').waitFor({ state: 'hidden' });
-    const resting = await snapshot();
-    await canvas.hover({ force: true });
-    await page.waitForTimeout(250);
-    assert.equal(await snapshot(), resting, 'reduced motion should keep the sculpture still');
+    await checkStaticLens(page);
   });
 
   await withPage('reduced-motion', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, async page => {
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
     assert.equal(await page.locator('.wonder-dialog[open]').count(), 0);
-
+    assert.ok(await page.locator('#typePlayback').isHidden());
+    await checkStaticLens(page);
     await checkRemovedPlayground(page);
     await noOverflow(page, 'reduced motion');
     await capturePage(page, 'reduced-motion');
@@ -329,7 +409,12 @@ try {
   await withPage('contact-form', { viewport: { width: 390, height: 844 } }, checkContactSubmission);
 
   await withPage('without-javascript', { viewport: { width: 390, height: 844 }, javaScriptEnabled: false }, async page => {
-    assert.ok(await page.locator('#heroTitle').isVisible());
+    await checkHeroText(page);
+    assert.ok(await page.locator('.glass-lens').isHidden());
+    assert.ok(await page.locator('#typePlayback').isHidden());
+    assert.ok(await page.locator('.desktop-nav a[href="#expertise"]').isVisible());
+    assert.ok(await page.locator('.desktop-nav a[href="/Nikhil-Sharma.pdf"]').isVisible());
+    await noOverflow(page, 'script-free profile');
     assert.ok(await page.locator('#experience').isVisible());
     assert.ok(await page.locator('.contact__form-link').isVisible());
     await checkContactMarkup(page);

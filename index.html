@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Nikhil Sharma is a Senior Associate in Identity and Access Management at PwC Acceleration Center India. He leads Saviynt EIC implementations and builds Terraform tools for application migrations.">
-<meta name="theme-color" content="#f7f7f4">
+<meta name="theme-color" content="#f5f5f2">
 <meta name="color-scheme" content="light dark">
 <title>Nikhil Sharma — Identity Governance Engineer</title>
 <link rel="canonical" href="https://n1khil69.github.io/">
@@ -30,8 +30,8 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/src/portfolio.css">
-<link rel="stylesheet" href="/src/ui/portfolio-motion.css">
 <link rel="stylesheet" href="/src/ui/reading.css">
+<link rel="stylesheet" href="/src/ui/diagrams.css">
 <script>
 try {
   if (localStorage.getItem('portfolio-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
@@ -40,8 +40,14 @@ try {
 <noscript><style>
 
   .theme-toggle,.menu-toggle,.enhanced,.signature,.strand{display:none!important}
-  @media(max-width:850px){.header-inner{flex-wrap:wrap;padding-block:12px}.desktop-nav{display:flex;flex-wrap:wrap;gap:8px 16px;flex-basis:100%}.header-actions{display:none}}
-.particle-field,.hero-foot button{display:none}.hero-stage{min-height:0}
+  .desktop-nav noscript{display:contents}
+  @media(max-width:850px){
+    .header-inner{flex-wrap:wrap;padding-block:12px}
+    #siteHeader .desktop-nav{display:flex;flex-wrap:wrap;gap:8px 14px;flex-basis:100%;margin:0}
+    #siteHeader .desktop-nav > a{display:flex}
+    #siteHeader .header-actions{display:none}
+  }
+  #about .hero-stage{min-height:0}
 </style></noscript>
 
 <script type="application/ld+json">
@@ -80,22 +86,31 @@ try {
 </script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ns" viewBox="0 0 74 40"><path fill="currentColor" d="M0 38 7 2H17L27 23 31 2H41L34 38H24L14 17 10 38ZM41 28H59Q62 28 62 25.5Q62 24 59 24H52Q40 24 42 13Q44 2 56 2H74L72 12H55Q52 12 52 14Q52 16 55 16H62Q74 16 72 27Q70 38 58 38H39Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M13 4L21 12 13 20" fill="none" stroke="currentColor" stroke-width="1.65"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12H22M4 6.5Q12 9 20 6.5M4 17.5Q12 15 20 17.5"/></g></symbol>
+</svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header" id="siteHeader">
   <div class="header-inner">
-    <a class="brand" href="#top" aria-label="Nikhil Sharma, back to top"><span class="initials">N<i>S</i></span></a>
-    <nav class="desktop-nav" aria-label="Main navigation"><a href="#about">Profile</a><a href="#experience">Work</a><a href="#expertise">Expertise</a><a href="#credentials">Credentials</a><noscript><a href="#contact">Contact</a></noscript></nav>
+    <a class="brand" href="#top" aria-label="Nikhil Sharma, back to top"><svg class="initials" aria-hidden="true"><use href="#ns"/></svg></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#experience">Work</a><a href="#expertise">Expertise</a><a href="#credentials">Credentials</a>
+      <button class="resume-switch enhanced" type="button" aria-pressed="false"><span>Résumé</span> <svg class="icon up-right" aria-hidden="true"><use href="#arrow"/></svg></button>
+      <noscript><a href="/Nikhil-Sharma.pdf">Résumé</a><a href="#contact">Contact</a></noscript>
+    </nav>
     <div class="header-actions">
-      <button class="resume-switch enhanced" type="button" aria-pressed="false">Résumé view</button>
       <button class="find enhanced" type="button" aria-label="Search portfolio" aria-keyshortcuts="Control+k Meta+k" title="Search portfolio (Ctrl or ⌘ + K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg></button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme"><i aria-hidden="true"></i><span>Dark mode</span></button>
-      <a class="header-contact" href="#contact">Contact</a>
+      <a class="header-contact" href="#contact">Get in touch <svg class="icon up-right" aria-hidden="true"><use href="#arrow"/></svg></a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span></button>
     </div>
   </div>
 </header>
 <dialog class="mobile-menu" id="mobileMenu" aria-labelledby="menuTitle">
   <div class="mobile-menu__top"><span class="eyebrow" id="menuTitle">Navigation</span><button id="menuClose" type="button" aria-label="Close menu">Close ×</button></div>
+
   <nav aria-label="Main navigation"><a href="#about">Profile</a><a href="#experience">Work</a><a href="#expertise">Expertise</a><a href="#credentials">Credentials</a><a href="#contact">Contact</a></nav>
 </dialog>
 <dialog class="commands" aria-label="Portfolio search">
@@ -107,7 +122,7 @@ try {
   <p role="status"></p>
 </dialog>
 <nav class="chapters enhanced" aria-label="Chapters" hidden>
-  <button type="button" aria-label="Open portfolio index" aria-haspopup="dialog"><span class="initials">N<i>S</i></span></button>
+  <button type="button" aria-label="Open portfolio index" aria-haspopup="dialog"><svg class="initials" aria-hidden="true"><use href="#ns"/></svg></button>
   <div class="chapter-links"></div>
 </nav>
 <canvas class="strand" aria-hidden="true"></canvas>
@@ -115,21 +130,31 @@ try {
   <section class="intro" id="top" aria-labelledby="heroTitle">
     <div class="page-width" id="about">
       <div class="hero-stage">
-        <div class="hero-copy"><p class="discipline">Identity governance engineer</p>
-          <h1 id="heroTitle">Nikhil <em>Sharma</em></h1>
-          <p class="hero-bio">I design identity systems at PwC and build the tools that move enterprise applications into Saviynt.</p>
-          <a class="hero-link" href="#experience">Explore my work <span aria-hidden="true">↘</span></a>
+        <p class="discipline"><span class="signal" aria-hidden="true"></span>Identity Governance Engineer</p>
+        <div class="masthead">
+          <div class="wordmark">
+            <h1 id="heroTitle"><span>Nikhil<i aria-hidden="true"></i></span> <span>Sharma<i aria-hidden="true"></i></span></h1>
+            <canvas class="glass-lens" aria-hidden="true" hidden></canvas>
+          </div>
         </div>
-        <div class="particle-field"><canvas aria-hidden="true"></canvas>
-          <button type="button" class="unfold" aria-label="Hold to unfold the connections between identities, roles and applications" aria-pressed="false" hidden><span>Hold to unfold</span></button>
+        <div class="hero-details">
+          <p class="hero-bio">I design identity systems at <strong>PwC</strong> and build tools to migrate enterprise applications to <strong>Saviynt</strong>.</p>
+          <div class="hero-social">
+            <a href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="icon up-right" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="https://github.com/n1khil69" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon up-right" aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
         </div>
       </div>
-      <div class="hero-foot"><span>Senior Associate · PwC</span><span>Gurugram, India</span><button type="button" id="typePlayback" hidden>Pause motion</button></div>
+      <div class="hero-foot">
+        <a class="hero-link" href="#experience"><span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>Scroll to explore</a>
+        <span class="location"><svg class="icon" aria-hidden="true"><use href="#globe"/></svg> Gurugram, IN <time id="localTime"></time></span>
+        <button class="enhanced" type="button" id="typePlayback" hidden>Pause motion</button>
+      </div>
     </div>
   </section>
 
   <section class="editorial-section experience" id="experience" aria-labelledby="experienceTitle">
-    <div class="section-heading"><h2 id="experienceTitle">Selected work</h2><nav class="career-timeline" aria-label="Career timeline">
+    <div class="section-heading"><small class="section-no">01 / Experience</small><h2 id="experienceTitle">Selected work</h2><nav class="career-timeline" aria-label="Career timeline">
         <a href="#wipro-connectors"><time datetime="2021-12">2021</time>Wipro</a>
         <a href="#deloitte-governance"><time datetime="2024-05">2024</time>Deloitte</a>
         <a href="#pwc-migration"><time datetime="2026-06">2026</time>PwC</a>
@@ -143,9 +168,9 @@ try {
         <div class="role-detail" id="pwc-migration">
           <div class="preview-slot"></div>
           <ol class="case-steps">
-            <li data-stage="Applications"><h3>What had to move</h3><p>At PwC in Gurugram, I lead Saviynt Enterprise Identity Cloud (EIC) delivery for clients in specialty chemicals and food and beverage. Applications needed to move into EIC in bulk.</p></li>
-            <li data-stage="Terraform"><h3>What I built</h3><p>I designed the EIC architecture and built Terraform utilities to standardize application migrations. That gave the team a common way to onboard applications in batches.</p></li>
-            <li data-stage="Cutover"><h3>How we cut over</h3><p>I led delivery from requirements through user acceptance testing and production cutover, coordinating bulk onboarding with the migration work.</p></li>
+            <li data-stage="Applications"><h3>Moving applications in bulk</h3><p>I lead Saviynt Enterprise Identity Cloud (EIC) implementations for clients in specialty chemicals and food and beverage. Both needed to move applications into EIC in batches.</p></li>
+            <li data-stage="Terraform"><h3>Standardizing migrations with Terraform</h3><p>I designed the EIC architecture and built Terraform utilities so the team could reuse the same onboarding process across applications.</p></li>
+            <li data-stage="Cutover"><h3>From testing to cutover</h3><p>I coordinated each migration from requirements gathering through user acceptance testing and the switch to production.</p></li>
           </ol>
           <details class="technical-details">
             <summary>Technical details</summary>
@@ -202,7 +227,7 @@ try {
       </details>
     </div>
   </section>
-  <section class="editorial-section expertise" id="expertise" aria-labelledby="expertiseTitle"><div class="section-heading"><h2 id="expertiseTitle">Expertise</h2><p>5 years in enterprise identity governance</p></div>
+  <section class="editorial-section expertise" id="expertise" aria-labelledby="expertiseTitle"><div class="section-heading"><small class="section-no">02 / Practice</small><h2 id="expertiseTitle">Expertise</h2><p>5 years in enterprise identity governance</p></div>
     <div class="expertise-list">
       <details class="expertise-item" name="expertise" open><summary><h3>Identity architecture</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I design Saviynt Enterprise Identity Cloud (EIC) implementations and lead migrations from Saviynt Security Manager (SSM) 5.5x. My work covers solution design, schema upgrades, bulk application onboarding, user acceptance testing, and cutover.</p></div></details>
       <details class="expertise-item" name="expertise"><summary><h3>Enterprise integrations</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I build and maintain connectors for Active Directory, Azure AD, Azure B2C, ServiceNow, SAP, CyberArk, CrowdStrike, and Oracle EPM Suite. My integration tools include REST, ADSI, Microsoft Graph API, JSON, XML, and Postman.</p></div></details>
@@ -211,8 +236,8 @@ try {
       <details class="expertise-item" name="expertise"><summary><h3>Custom development and release engineering</h3><i aria-hidden="true">+</i></summary><div class="expertise-body"><p>I extend Saviynt with Java JARs and automate application migrations with Terraform. My toolkit includes Python, PowerShell, shell scripting, SQL query optimization and common table expressions, Microsoft Azure, Azure DevOps, Git, and Jenkins.</p></div></details>
     </div>
   </section>
-  <section class="editorial-section credentials" id="credentials" aria-labelledby="credentialsTitle"><div class="section-heading"><h2 id="credentialsTitle">Credentials</h2></div><div class="background-list"><div class="credential-shelf"><details class="credential-book"><summary><small>Saviynt</small><strong>Certified Advanced IGA Professional</strong></summary><div class="credential-page"><p>Advanced certification in identity governance and administration.</p></div></details><details class="credential-book"><summary><small>Saviynt</small><strong>Certified IGA Professional</strong></summary><div class="credential-page"><p>Professional certification in identity governance and administration.</p></div></details><details class="credential-book"><summary><small>Microsoft</small><strong>Azure Fundamentals</strong></summary><div class="credential-page"><p>Microsoft AZ-900 certification in Azure fundamentals.</p></div></details></div><div class="degree"><h3>B.Tech, Computer Science Engineering</h3><p>Rajasthan Technical University · 2017–2021</p></div></div></section>
-  <section class="editorial-section contact" id="contact" aria-labelledby="contactTitle"><div class="contact__layout"><div class="contact__intro"><h2 id="contactTitle">Contact</h2><p>For questions about Saviynt, integration work, or a role, you can reach me here.</p><a class="text-link contact__form-link" href="#contactForm">Write a message</a><a class="text-link contact__linkedin" href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></div>
+  <section class="editorial-section credentials" id="credentials" aria-labelledby="credentialsTitle"><div class="section-heading"><small class="section-no">03 / Background</small><h2 id="credentialsTitle">Credentials</h2></div><div class="background-list"><div class="credential-shelf"><details class="credential-book"><summary><small>Saviynt</small><strong>Certified Advanced IGA Professional</strong></summary><div class="credential-page"><p>Advanced certification in identity governance and administration.</p></div></details><details class="credential-book"><summary><small>Saviynt</small><strong>Certified IGA Professional</strong></summary><div class="credential-page"><p>Professional certification in identity governance and administration.</p></div></details><details class="credential-book"><summary><small>Microsoft</small><strong>Azure Fundamentals</strong></summary><div class="credential-page"><p>Microsoft AZ-900 certification in Azure fundamentals.</p></div></details></div><div class="degree"><h3>B.Tech, Computer Science Engineering</h3><p>Rajasthan Technical University · 2017–2021</p></div></div></section>
+  <section class="editorial-section contact" id="contact" aria-labelledby="contactTitle"><div class="contact__layout"><div class="contact__intro"><small class="section-no">04 / Contact</small><h2 id="contactTitle">Get in touch<i aria-hidden="true"></i></h2><p>Have a question about Saviynt, an integration project or a role? Send me a note.</p><a class="text-link contact__form-link" href="#contactForm">Write a message</a><a class="text-link contact__linkedin" href="https://www.linkedin.com/in/n1khil/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></div>
     <form class="contact-form" id="contactForm" tabindex="-1" action="https://formsubmit.co/nikhil.sharma275@gmail.com" method="POST" aria-label="Send Nikhil a message">
       <input type="hidden" name="_subject" value="New portfolio message — Nikhil Sharma">
       <input type="hidden" name="_template" value="table">

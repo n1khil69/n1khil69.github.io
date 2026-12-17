@@ -1,68 +1,144 @@
-const tau = Math.PI * 2;
-const svgNamespace = 'http://www.w3.org/2000/svg';
+// The three drawings share a 420 × 220 drafting grid. Each group is bound
+// to a step in the corresponding case study, in reading order.
+const repeat = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join('');
 
-// Give each point a permanent place in each drawing so a change of project
-// moves the existing points and a change of reading step only changes their ink.
-function projectPoint(shape, strand, sample) {
-  const t = sample / 31;
-  if (shape === 'streams') {
-    const channel = Math.floor(strand / 6) - 1;
-    const fiber = strand % 6 - 2.5;
-    const spread = (1 + Math.cos(Math.PI * t)) / 2;
-    const axis = 80 + channel * 48 * spread + 13 * Math.sin(t * tau);
-    return [24 + 272 * t, axis + fiber * 1.6, Math.min(2, Math.floor(t * 3))];
-  }
-  if (shape === 'layers') {
-    const side = strand < 9 ? -1 : 1;
-    const fiber = (strand % 9 - 4) * 1.9;
-    return [24 + 272 * t + fiber * .6, 80 + Math.cos(t * Math.PI) * 38 * side + fiber, Math.min(2, Math.floor(t * 3))];
-  }
-  const nodes = [[32,65],[92,37],[92,120],[162,77],[226,37],[230,121],[292,78]];
-  const edges = [[0,1],[0,2],[1,3],[2,3],[1,2],[3,4],[3,5],[4,5],[4,6],[5,6]];
-  const edge = edges[strand % edges.length];
-  const [ax, ay] = nodes[edge[0]], [bx, by] = nodes[edge[1]];
-  // Points gather at the junctions and trace the links between them.
-  const angle = t * tau + strand;
-  if (strand >= edges.length) {
-    const [x,y] = nodes[(strand - edges.length) % nodes.length];
-    return [x + 6 * Math.cos(angle), y + 6 * Math.sin(angle), x < 110 ? 0 : x < 210 ? 1 : 2];
-  }
-  return [ax + (bx - ax) * t, ay + (by - ay) * t, edge[0] < 1 ? 0 : edge[0] < 4 ? 1 : 2];
+function plate(x, y, half, depth, face = '') {
+  const h = half / 2;
+  return `<g transform="translate(${x} ${y})">
+    <path class="shade" d="M${-half} 0v${depth}l${half} ${h} ${half} ${-h}v${-depth}Z"/>
+    <path d="M0 ${h}v${depth}"/>
+    <path class="face" d="M${-half} 0 0 ${-h} ${half} 0 0 ${h}Z"/>
+    ${face}
+  </g>`;
 }
 
-function makePreview() {
+function grid(half, count) {
+  return repeat(count - 1, i => {
+    const x = (i + 1) * half / count;
+    return `<path class="fine" d="M${x - half} ${x / 2}l${half} ${-half / 2}M${half - x} ${x / 2}l${-half} ${-half / 2}"/>`;
+  });
+}
+
+const iris = radius => repeat(5, i => {
+  const r = radius * (1 - i * .17);
+  return `<ellipse cx="0" cy="0" rx="${r}" ry="${r / 2}"/>`;
+});
+
+// PwC — parallel batches pass through a common Terraform configuration.
+function migration() {
+  const batches = [40, 104, 168];
+  const routes = batches.map((y, i) => repeat(5, j => {
+    const a = y + j * 2, b = 78 + i * 24 + j * 2;
+    return `<path d="M85 ${a}C138 ${a} 121 ${b} 174 ${b}M261 ${b}H328"/>`;
+  })).join('');
+  const applications = batches.map(y => plate(56, y, 36, 8,
+    `<path class="solid" d="M-22 0 0-11 22 0 0 11Z"/>${grid(36, 6)}`)).join('');
+  const processor = [125, 101, 77].map(y => plate(217, y, 56, 10, grid(56, 8))).join('');
+  const target = [133, 108, 83].map(y =>
+    `<g transform="translate(354 ${y})">
+      <path class="shade" d="M-41 0v17a41 20.5 0 0 0 82 0V0"/>
+      <ellipse class="face" rx="41" ry="20.5"/>
+      <path d="M27 21v5m5-8v5m4-8v5"/>
+      ${iris(32)}
+    </g>`).join('');
+  return `<g class="guides"><path d="M56 9V211M217 9V211M354 9V211M12 108H408"/></g>
+    <g class="routes">${routes}</g>
+    <g data-part="0">${applications}</g>
+    <g data-part="1">${processor}</g>
+    <g data-part="2">${target}</g>`;
+}
+
+// Deloitte — the legacy schema, integration layer and review surface.
+function governance() {
+  const traces = repeat(5, i => {
+    const x = 72 - i * 9;
+    return `<path d="M${-x} 0L-20 ${(x-20)/2}h40L${x} 0"/>
+      <circle class="solid" cx="${-x}" r="2"/><circle class="solid" cx="${x}" r="2"/>`;
+  });
+  return `<g class="guides"><path d="M210 0V220M94 35V155M326 35V155M16 144H404M16 52H404"/></g>
+    <g data-part="0">${plate(210, 144, 116, 10, grid(116, 10))}</g>
+    <g data-part="1">${plate(210, 98, 100, 10, traces)}</g>
+    <g data-part="2">${plate(210, 52, 84, 8, iris(46))}</g>
+    ${repeat(3, i => `<g data-part="${i}">
+      <path d="M${326-i*16} ${148-i*46}l28 -14H372"/>
+      <circle class="solid" cx="${326-i*16}" cy="${148-i*46}" r="2.3"/>
+      <text class="solid" x="379" y="${138-i*46}">0${i+1}</text>
+    </g>`)}
+    <path class="guides" d="M210 93V211M126 52V159M294 52V159"/>`;
+}
+
+// Wipro — three groups of connector mappings between two interfaces.
+function connectors() {
+  const bank = repeat(3, i => `<g transform="translate(0 ${54*i})">
+    <path class="shade" d="M25 35l26 13v41L25 76Z"/>
+    <path class="face" d="M25 35l26 -13 26 13 -26 13Z"/>
+    <path class="face" d="M51 48l26 -13v41L51 89Z"/>
+    ${repeat(5, j => `<path d="M31 ${46+j*6}l14 7M59 ${51+j*6}l12 -6"/>`)}
+  </g>`);
+  const bundle = i => repeat(5, j => {
+    const y = 48 + 54*i + j*6;
+    const dest = 48 + 54*[2,0,1][i] + j*6;
+    return `<path d="M65 ${y}C213 ${y} 207 ${dest} 355 ${dest}"/>`;
+  });
+  return `<path class="guides" d="M51 10V210M369 10V210M210 10V210M12 60H408M12 114H408M12 168H408"/>
+    <g data-part="0">${bank}</g>
+    <g data-part="2" transform="translate(420 0) scale(-1 1)">${bank}</g>
+    <g data-part="1" class="routes">
+      ${bundle(1)}${bundle(2)}
+      <path class="overpass" d="M90 45C201 56 219 142 330 153V183C219 172 201 86 90 75Z"/>
+      ${bundle(0)}
+    </g>`;
+}
+
+const drawings = {streams:migration, layers:governance, network:connectors};
+
+function makePreview(goToStep) {
   const figure = document.createElement('figure');
   figure.className = 'case-preview';
-  figure.setAttribute('aria-hidden', 'true');
-  const svg = document.createElementNS(svgNamespace, 'svg');
-  svg.setAttribute('viewBox', '0 0 320 160');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 420 220');
+  svg.setAttribute('aria-hidden', 'true');
+  const controls = document.createElement('div');
+  controls.className = 'drawing-steps';
+  controls.setAttribute('role', 'group');
   const caption = document.createElement('figcaption');
-  figure.append(svg, caption);
-  const points = Array.from({length: 18 * 32}, () => {
-    const dot = document.createElementNS(svgNamespace, 'circle');
-    dot.setAttribute('r', '1.35');
-    svg.append(dot);
-    return dot;
+  figure.append(svg, controls, caption);
+  let previous, previousStage, previousOpen;
+  const buttons = Array.from({length:3}, (_, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '0' + (i + 1);
+    button.addEventListener('click', () => goToStep(previous, i));
+    controls.append(button);
+    return button;
   });
-  let previous, previousStage;
-  function show(row, stage) {
-    if (row === previous && stage === previousStage) return;
-    const shape = row.dataset.shape;
-    for (let i = 0; i < points.length; i++) {
-      const dot = points[i];
-      if (row !== previous) {
-        const [x, y, group] = projectPoint(shape, Math.floor(i / 32), i % 32);
-        dot.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-        dot.dataset.group = group;
-      }
-      dot.style.opacity = Number(dot.dataset.group) === stage ? '1' : '.26';
+
+  function show(row, stage, steps) {
+    if (row === previous && stage === previousStage && row.open === previousOpen) return;
+    if (row !== previous) {
+      // Only local drawing functions supply SVG markup.
+      svg.innerHTML = `<path class="guides" d="M8 14h12m-6-6v12M400 14h12m-6-6v12M8 206h12m-6-6v12M400 206h12m-6-6v12"/>
+        ${drawings[row.dataset.shape]()}`;
+      controls.setAttribute('aria-label', row.dataset.company + ' project steps');
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-controls', steps[i].id);
+        button.setAttribute('aria-label', button.textContent + ' ' + steps[i].dataset.stage);
+        button.title = steps[i].querySelector('h3').textContent;
+      });
     }
-    const label = row.querySelectorAll('.case-steps li')[stage].dataset.stage;
-    caption.textContent = row.dataset.company + ' / ' + label;
+    for (const group of svg.querySelectorAll('[data-part]')) {
+      group.classList.toggle('is-current', Number(group.dataset.part) === stage && row.open);
+    }
+    buttons.forEach((button, i) => {
+      if (i === stage && row.open) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    caption.textContent = row.dataset.company + ' / ' + steps[stage].dataset.stage;
     previous = row;
     previousStage = stage;
+    previousOpen = row.open;
   }
-  return { figure, show };
+  return {figure, show};
 }
 
 export function initProjectStudies(section) {
@@ -71,8 +147,34 @@ export function initProjectStudies(section) {
   const stops = [...section.querySelectorAll('.career-timeline a')];
   const mobile = matchMedia('(max-width:740px)');
   const hover = matchMedia('(hover:hover)');
-  const preview = makePreview();
-  let hovered, focused, frame = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => reduced.matches || document.body.classList.contains('paused');
+  const preview = makePreview(goToStep);
+  const stepsByRow = new Map();
+  let hovered, focused, activeStep, frame = 0;
+
+  function readingLine(host) {
+    // A non-stuck mobile preview can still sit below the fold. Reserve its
+    // eventual sticky height when computing the position of a jump target.
+    const stickyTop = mobile.matches ? parseFloat(getComputedStyle(host).top) || 0 : 0;
+    return Math.max(innerHeight * .28, mobile.matches ? stickyTop + host.offsetHeight + 20 : 0);
+  }
+
+  function selectProject(row) {
+    const hash = '#' + row.querySelector('.role-detail').id;
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    row.open = true;
+    hovered = focused = null;
+    syncTimeline();
+  }
+
+  function goToStep(row, i) {
+    selectProject(row);
+    const target = stepsByRow.get(row)[i];
+    const top = target.getBoundingClientRect().top - readingLine(preview.figure.parentElement) + 2;
+    window.scrollBy({top, behavior:still() ? 'instant' : 'smooth'});
+    schedule();
+  }
 
   function render() {
     frame = 0;
@@ -81,13 +183,18 @@ export function initProjectStudies(section) {
     if (!row) { preview.figure.remove(); return; }
     const host = mobile.matches ? row.querySelector('.preview-slot') : dock;
     if (preview.figure.parentNode !== host) host.append(preview.figure);
-    const steps = [...row.querySelectorAll('.case-steps li')];
+    const steps = stepsByRow.get(row);
     let stage = 0;
     if (row.open) {
-      const readLine = Math.max(innerHeight * .28, mobile.matches ? host.getBoundingClientRect().bottom + 20 : 0);
+      const readLine = readingLine(host);
       steps.forEach((step, i) => { if (step.getBoundingClientRect().top <= readLine) stage = i; });
     }
-    preview.show(row, stage);
+    if (activeStep !== steps[stage]) {
+      activeStep?.removeAttribute('data-reading');
+      activeStep = steps[stage];
+      activeStep.setAttribute('data-reading', '');
+    }
+    preview.show(row, stage, steps);
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
@@ -111,7 +218,7 @@ export function initProjectStudies(section) {
     schedule();
   }
   function transitionTitle(row, from) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('paused')) return;
+    if (still()) return;
     const title = row.querySelector('strong');
     const to = title.getBoundingClientRect();
     const distance = Math.max(-90, Math.min(90, from.top - to.top));
@@ -130,11 +237,18 @@ export function initProjectStudies(section) {
   });
   for (const row of rows) {
     const summary = row.querySelector('summary');
+    const id = row.querySelector('.role-detail').id;
+    const steps = [...row.querySelectorAll('.case-steps li')];
+    stepsByRow.set(row, steps);
+    steps.forEach((step, i) => { step.id ||= id + '-step-' + (i + 1); });
     summary.addEventListener('click', event => {
-      if (row.open) return;
+      if (row.open) {
+        if (location.hash === '#' + id) history.replaceState(null, '', '#experience');
+        return;
+      }
       event.preventDefault();
       const from = summary.getBoundingClientRect();
-      row.open = true;
+      selectProject(row);
       const to = summary.getBoundingClientRect();
       if (to.top < 0 || to.bottom > innerHeight * .65) row.scrollIntoView({behavior:'instant', block:'start'});
       transitionTitle(row, from);
@@ -148,6 +262,7 @@ export function initProjectStudies(section) {
   window.addEventListener('hashchange', () => openLinkedStudy());
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule);
+  new ResizeObserver(schedule).observe(section);
   mobile.addEventListener('change', schedule);
   openLinkedStudy();
   syncTimeline();

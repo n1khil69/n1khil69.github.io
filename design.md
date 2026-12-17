@@ -2,16 +2,18 @@
 
 ## Visual direction
 
-Nikhil's name and role sit beside a rotating particle knot. Holding the knot
-reveals a network of identities, roles and applications. Scrolling draws the
-particles along the lower rule and into the numbered chapter index. A line
-in the margin ends at the contact link. The footer assembles the NS initials.
+Nikhil's name stretches across warm, subtly textured paper. A glass lens
+refracts the letters as it follows the pointer. The name condenses to the NS
+initials in the chapter index as the reader scrolls. Orange
+marks the current stage in each project drawing and the selected area of
+expertise. A line in the margin ends at the contact link. The footer assembles
+the NS initials from the same outline as the header.
 Motion can be paused and respects the reduced-motion preference.
 
 ## Active architecture
 
-`index.html` imports `src/main.js`. The active browser graph has no third-party
-runtime libraries: animation, interaction, and scrolling use browser APIs.
+`index.html` imports `src/main.js`. The interactive artwork runs in a separate
+Three.js chunk. Semantic HTML provides the content and native scrolling.
 
 | File | Responsibility |
 | --- | --- |
@@ -20,7 +22,11 @@ runtime libraries: animation, interaction, and scrolling use browser APIs.
 | `src/portfolio.css` | Page layout, responsive sections, typography, and print rules |
 | `src/ui/reading.js` | Search, chapter links, annotations, skills and résumé view |
 | `src/ui/strand.js` | Margin line, footer signature and theme transition mask |
-| `src/ui/particle-field.js` | Hero geometry, playback and hold interaction |
+| `src/art/hero.css` | Responsive type, paper grain, social links and motion controls |
+| `src/art/lens.ts` | Heading texture, glass refraction, dispersion and reflections |
+| `src/art/interaction.ts` | GSAP type reveal, scroll transition, pointer tracking and playback |
+| `src/art/identity-print.ts` | Procedural line drawing for the expertise section |
+| `src/ui/project-studies.js` | Project history, stage navigation and interactive SVG diagrams |
 | `scripts/make-og.mjs` | Generates the share card and app icons |
 | `src/ui/contact-form.js` | Contact submission, verified provider success, failure/retry, and in-form failure recovery |
 | `404.html` | Script-free error page sharing the visual language |
@@ -37,6 +43,12 @@ sections directly and smaller screens use a dialog. Native scrolling and semanti
 links preserve ordinary browser navigation.
 
 Older playground bookmarks redirect to About.
+
+The WebGL drawing buffer covers the lens and its shadow and is capped at
+1,100 pixels per side. A texture of the lettering is refreshed on layout
+and theme changes. Continuous rendering stops when the heading leaves the
+viewport, while the tab is hidden, on pause and in reduced motion mode.
+The HTML heading remains readable without JavaScript or WebGL 2.
 
 Navigation uses a native dialog with Escape and focus restoration. The page has
 expandable work history, a skip link, visible focus, form labels, and

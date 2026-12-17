@@ -17,19 +17,24 @@ npm run preview  # preview the production build
 npm run og       # regenerate the social card and icons
 ```
 
-The browser entry uses vanilla HTML, CSS, and JavaScript with no third-party
-runtime libraries. Vite bundles Instrument Sans and IBM Plex Mono locally via
-Fontsource. The font licenses are in `public/fonts/`.
+Vite builds the HTML and JavaScript and compiles the TypeScript artwork.
+The build runs a strict type check before bundling. GSAP animates the name.
+Three.js loads separately for the WebGL 2 lens. The name stays visible as
+HTML when WebGL or JavaScript is unavailable.
+Instrument Sans and IBM Plex Mono are bundled locally via Fontsource. The font
+licenses are in `public/fonts/`.
 
 ## Interactions
 
-- Hold the rotating knot with a pointer, Space or Enter to see how identities,
-  roles and applications connect. Pause motion or use reduced motion for a still view.
-- Scroll to follow the knot into the chapter index. Fast scrolling briefly expands
+- Move a pointer or touch the name to guide the lens. The glass drifts gently
+  when left alone. Pause motion or use reduced motion for a still view.
+- Scroll to watch the name shrink into the NS mark in the navigation.
+- Scroll to reveal the chapter index. Fast scrolling briefly expands
   the index. Select the NS mark to search, or use Ctrl+K or Command+K anywhere.
 - Search by project, skill or employer. Arrow keys and Enter navigate results.
-- Open a project, toggle annotations, or follow a skill link to related work.
-- Select Résumé view for a concise profile and a downloadable one-page PDF.
+- Open a project and select a numbered stage in its diagram to jump to that step.
+  Toggle annotations or follow a skill link to related work.
+- Select Résumé for a concise profile and a downloadable one-page PDF.
   Keep `public/Nikhil-Sharma.pdf` up to date when changing the profile.
 - Switch between light and dark themes; the preference is saved when storage is available.
 - Open the navigation dialog; Escape dismisses it.
@@ -91,7 +96,9 @@ use its output or a workflow run to confirm the result.
 - `index.html`: profile content, semantic sections, disclosures, and dialog.
 - `styles.css`: local fonts, shared theme tokens, typography, buttons, motion, and 404 styles.
 - `src/ui/reading.js` and `reading.css`: chapter index, search, résumé view and annotations.
-- `src/ui/particle-field.js` and `strand.js`: hero, theme transition, scroll path and footer.
+- `src/art/`: kinetic heading, glass shader, playback and expertise illustration.
+- `src/ui/project-studies.js` and `diagrams.css`: interactive project drawings.
+- `src/ui/strand.js`: theme transition, scroll path and footer.
 - `src/main.js`: navigation, themes, and legacy redirects.
 - `src/portfolio.css`: responsive sections and print rules.
 - `src/ui/contact-form.js`: confirmed provider success, retry, and in-form failure recovery.
