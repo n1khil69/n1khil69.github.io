@@ -1,6 +1,7 @@
 @import '../styles.css';
 @import './ui/contact-form.css';
 @import './art/hero.css';
+@import './art/editorial.css';
 
 :root {
   --background:#f5f5f2;
@@ -154,9 +155,6 @@ summary:is(:hover,:focus-visible) :is(i,.disclosure-sign),.credential-book summa
 .next-study:hover i { translate:4px 0; }
 .expertise-item summary i { grid-row:1; align-self:center; }
 .expertise-body,.credential-page { padding:0 6% 28px 0; }
-.identity-print { display:block; width:62%; max-width:310px; rotate:23deg; margin:42px auto 10px; }
-.identity-print path { fill:none; stroke:currentColor; stroke-width:2; transition:stroke .32s; }
-.identity-print .marked { stroke:var(--signal); stroke-width:2.5; }
 .credential-book summary small { color:var(--muted); }
 .credential-book summary strong { grid-column:1; }
 .degree { padding:30px 0; }
@@ -204,7 +202,6 @@ summary:is(:hover,:focus-visible) :is(i,.disclosure-sign),.credential-book summa
   .editorial-section { padding-block:62px; }
 }
 @media(max-width:740px) {
-  .identity-print { display:none; }
   .discipline,.section-no { font-size:10px; gap:10px; }
   .signal,.section-no::before { width:7px; height:7px; }
   .editorial-section:not(.contact),.contact__layout { grid-template-columns:minmax(0,1fr); gap:32px; }
@@ -228,7 +225,7 @@ summary:is(:hover,:focus-visible) :is(i,.disclosure-sign),.credential-book summa
   .header-actions { gap:0; }
 }
 @media print {
-  .site-header,.contact-form,.hero-foot,.footer nav,.next-study,.skill-links,.identity-print { display:none; }
+  .site-header,.contact-form,.hero-foot,.footer nav,.next-study,.skill-links { display:none; }
   .editorial-section { padding-block:18px; display:block; }
   .experience .section-heading { position:static; }
   .work-row { break-inside:avoid; }

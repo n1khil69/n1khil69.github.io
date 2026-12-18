@@ -1,123 +1,236 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = value => Math.min(1, Math.max(0, value));
+const smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t));
+const mix = (a, b, t) => a + (b - a) * t;
 
-// Keep the dots in a fixed distribution as the visitor retraces the scroll.
+// Samples run from right to left along the hero rule, down the chapter
+// margin and then into the current label. Both corners are tangent arcs.
+function threadPath(rule, rail, tip, deflect) {
+  const points = [];
+  const add = (x,y) => points.push({x,y});
+  const height = Math.max(0, tip.y - rule.y);
+  const r1 = Math.min(17, Math.max(0,rule.left - rail), height * .5);
+  const r2 = Math.min(18, tip.x - rail, height * .5);
+  const start = rule.y + r1;
+  const end = tip.y - r2;
+
+  if (rule.y >= -42) {
+    for (let x=rule.right; x>rail+r1; x-=5) {
+      const edge = Math.min(x-rail-r1,rule.right-x);
+      add(x,rule.y + deflect('row',x)*smooth(edge/48));
+    }
+    for (let i=0; i<=10; i++) {
+      const a = Math.PI/2*i/10;
+      add(rail+r1*(1-Math.sin(a)),start-r1*Math.cos(a));
+    }
+  }
+  for (let y=Math.max(-5,start); y<end; y+=4) {
+    const edge = Math.min(y-start,end-y);
+    add(rail+deflect('column',y)*smooth(edge/52),y);
+  }
+  for (let i=0; i<=10; i++) {
+    const a = Math.PI/2*i/10;
+    add(rail+r2*(1-Math.cos(a)),end+r2*Math.sin(a));
+  }
+  add(tip.x,tip.y);
+  return points;
+}
+
+// Space the grains by distance along the same path as the ink. The pattern
+// is deterministic, so pausing or scrolling backwards doesn't cause flicker.
+function inkThread(ctx, points, stroke, accent, time, motion, scale) {
+  const tip = points.at(-1);
+  ctx.strokeStyle = ctx.fillStyle = stroke;
+  ctx.globalAlpha = .46;
+  ctx.lineWidth = .85;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x,points[0].y);
+  for (const point of points) ctx.lineTo(point.x,point.y);
+  ctx.stroke();
+
+  let distance = 4, index = 0;
+  for (let i=points.length-1; i>0 && index<98; i--) {
+    const a = points[i], b = points[i-1];
+    const length = Math.hypot(b.x-a.x,b.y-a.y);
+    // Leave the short underline at the end of the thread clean.
+    if (a === tip && a.x > b.x) continue;
+    while (distance < length && index < 98) {
+      const t = distance/length;
+      const tail = index/98;
+      const phase = index*2.4 + Math.sin(index*17.3);
+      const spread = (.7+tail*4+motion*2)*scale;
+      const jitter = (Math.sin(phase)+motion*.4*Math.cos(time*9+phase))*spread;
+      const x = mix(a.x,b.x,t) + (a.y-b.y)/length*jitter;
+      const y = mix(a.y,b.y,t) + (b.x-a.x)/length*jitter;
+      ctx.globalAlpha = (.65+.17*Math.cos(index*7.1))*(1-tail**1.45);
+      ctx.fillRect(x-.65,y-.65,1.3,1.3);
+      index++;
+      distance += 2.7+.65*Math.sin(index*5);
+    }
+    distance -= length;
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = accent || stroke;
+  ctx.beginPath();
+  ctx.arc(tip.x,tip.y,2.8,0,2*Math.PI);
+  ctx.fill();
+}
+
 export function initStrand() {
   const canvas = document.querySelector('.strand');
-  const footer = document.querySelector('.signature canvas');
   const ctx = canvas.getContext('2d');
-  const ink = footer.getContext('2d');
-  if (!ctx || !ink) return;
-  const intro = document.querySelector('.intro');
+  if (!ctx) return;
+  const footer = document.querySelector('.hero-foot');
+  const labels = [...document.querySelectorAll('main .section-no')];
   const contact = document.querySelector('.contact__form-link');
-  const dots = sampleInitials();
-  let frame, w, h, fw, fh, margin;
-
-  function size(target, context) {
-    const ratio = Math.min(devicePixelRatio, 2);
-    const {clientWidth: width, clientHeight: height} = target;
-    target.width = width * ratio;
-    target.height = height * ratio;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    return [width, height];
-  }
+  const expertise = document.getElementById('expertise');
+  const chapters = document.querySelector('.chapters');
+  const body = document.body;
+  const enabled = () => !document.hidden && !reduced.matches &&
+    !body.classList.contains('paused') && !body.classList.contains('reading-resume');
+  let frame, w, h, margin, bounds, previous;
+  let lastY = scrollY, lastPluck = -Infinity, lastScroll = -Infinity;
+  let start = scrollY || location.hash || !enabled() ? -Infinity : performance.now();
+  const pulses = [];
 
   function resize() {
-    [w,h] = size(canvas,ctx);
-    [fw,fh] = size(footer,ink);
-    margin = document.querySelector('#experience').getBoundingClientRect().left / 2;
-    document.documentElement.style.setProperty('--rail-x', margin + 'px');
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio,2);
+    if (w && h && (canvas.width !== Math.round(w*ratio) || canvas.height !== Math.round(h*ratio))) {
+      canvas.width = Math.round(w*ratio);
+      canvas.height = Math.round(h*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+    }
+    if (w) {
+      margin = footer.getBoundingClientRect().left / 2;
+      document.documentElement.style.setProperty('--rail-x',margin+'px');
+    }
     schedule();
   }
 
-  function drawMark(amount, color) {
-    ink.clearRect(0,0,fw,fh);
-    ink.fillStyle = color;
-    const scale = Math.min(fw / 440, fh / 240);
-    const radius = Math.max(1, scale * 1.15);
-    dots.forEach(([x,y,a,b]) => {
-      const px = fw / 2 + x * scale + (1 - amount) * (a * fw - fw * .5);
-      const py = fh / 2 + y * scale + (1 - amount) * (b - .5) * fh;
-      ink.globalAlpha = (.32 + .68 * b) * (.2 + .8 * amount);
-      ink.fillRect(px,py,radius,radius);
-    });
-    ink.globalAlpha = 1;
+  function pulse(axis,at,power,now) {
+    if (pulses.length === 4) pulses.shift();
+    pulses.push({axis,at,power,now});
+    schedule();
   }
 
-  function draw() {
+  function pluck(event) {
+    if (!bounds || !enabled() || !event.isPrimary) return;
+    const x = event.clientX, y = event.clientY;
+    const now = performance.now();
+    const last = previous;
+    previous = {x,y,now};
+    if (!last || now-last.now > 100 || now-lastPluck < 85) return;
+    const {rule,bottom} = bounds;
+    const crosses = (a,b,v) => (a-v)*(b-v) <= 0 && Math.abs(a-b) > .1;
+    const strength = speed => Math.sign(speed)*Math.min(1,.5+Math.abs(speed)/40);
+    if (x>rule.left && x<rule.right && crosses(last.y,y,rule.y)) {
+      pulse('row',x,strength(y-last.y)*25,now);
+    } else if (y>rule.y && y<bottom && crosses(last.x,x,margin)) {
+      pulse('column',y,strength(x-last.x)*Math.min(22,margin*.6),now);
+    } else return;
+    lastPluck = now;
+  }
+
+  function draw(now) {
     frame = 0;
     ctx.clearRect(0,0,w,h);
-    if (document.body.classList.contains('reading-resume')) return;
-    const color = getComputedStyle(document.body).color;
-    const still = reduced.matches || document.body.classList.contains('paused');
-    const foot = footer.getBoundingClientRect();
-    const limit = document.documentElement.scrollHeight - innerHeight;
-    if (foot.top < h) {
-      const arrival = clamp(1 - (limit - scrollY) / (fh + 36));
-      drawMark(still ? 1 : 1 - (1 - arrival) ** 2.4, color);
+    if (!enabled() || !w || !h) {
+      pulses.length = 0;
+      previous = bounds = null;
+      start = -Infinity;
+      lastY = scrollY;
+      return;
     }
-    const top = intro.getBoundingClientRect().bottom;
-    if (top >= h || still) return;
+    const delta = scrollY - lastY;
+    if (delta) {
+      lastY = scrollY;
+      lastScroll = now;
+      start = -Infinity;
+    }
+    const color = getComputedStyle(body).color;
     const link = contact.getBoundingClientRect();
-    const end = link.bottom - 8;
+    const end = link.bottom-8;
     if (end < 0) return;
-    // The hairline doubles back at the contact link. The tip advances
-    // down the document until the entire underline is in view.
-    const front = Math.min(end, h * .78);
-    const sweep = clamp((h * .78 - end) / Math.min(130,h * .18));
-    const bend = Math.min(18, link.left - margin);
-    ctx.strokeStyle = ctx.fillStyle = color;
-    ctx.lineWidth = .85;
-    ctx.globalAlpha = .43;
-    ctx.beginPath();
-    ctx.moveTo(margin, Math.max(0,top));
-    ctx.lineTo(margin, Math.max(top,front - bend));
-    if (front === end) {
-      ctx.quadraticCurveTo(margin,end,margin + bend,end);
-      ctx.lineTo(link.left + link.width * sweep,end);
-    }
-    ctx.stroke();
-    for (let i = 0; i < 80; i++) {
-      const y = front - i * 2.6;
-      if (y < top || y < 0) break;
-      const x = margin + Math.sin(i * 1.38 + scrollY * .014) * (i / 22);
-      ctx.globalAlpha = .8 * (1 - i / 80) * (1 - sweep);
-      ctx.fillRect(x,y,1.25,1.25);
-    }
-    ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.arc(front === end ? link.left + link.width * sweep : margin, Math.max(top, front), 2.6,0,Math.PI*2);
-    ctx.fill();
-  }
-  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
-  new ResizeObserver(resize).observe(document.body);
-  new MutationObserver(schedule).observe(document.documentElement, {attributes:true,attributeFilter:['data-theme']});
-  window.addEventListener('resize', resize);
-  window.addEventListener('scroll', schedule, {passive:true});
-  reduced.addEventListener('change', schedule);
-  document.addEventListener('readingchange', resize);
-  document.addEventListener('playback', schedule);
-  resize();
-}
-
-// Sample the same outline used in the header so both marks stay in sync.
-function sampleInitials() {
-  const mask = document.createElement('canvas');
-  mask.width = 320;
-  mask.height = 200;
-  const ctx = mask.getContext('2d', {willReadFrequently:true});
-  ctx.setTransform(4,0,0,4,12,20);
-  ctx.fill(new Path2D(document.querySelector('#ns path').getAttribute('d')));
-  const data = ctx.getImageData(0,0,320,200).data;
-  const dots = [];
-  for (let y=0; y<200; y+=1.35) {
-    for (let x=0; x<320; x+=1.35) {
-      if (data[(Math.floor(y)*320 + Math.floor(x))*4+3] > 100) {
-        dots.push([x-160,y-100,Math.random(),Math.random()]);
+    const foot = footer.getBoundingClientRect();
+    const rule = {left:foot.left, right:foot.right, y:foot.top+.5};
+    const base = h*.79;
+    const entry = smooth(scrollY / Math.min(h*.32,260));
+    const reveal = 1 - Math.pow(1-clamp((now-start)/1250),3);
+    let rail = mix(rule.right,rule.left,reveal);
+    rail = mix(rail,margin,smooth(scrollY / Math.min(100,margin*2.5)));
+    const tip = {x:rail, y:Math.max(rule.y,mix(Math.min(h-5,rule.y+scrollY),base,entry))};
+    let accent;
+    // Briefly pick up the orange section marks as they pass the reading point.
+    // The contact underline is the final stop and stays connected.
+    if (entry === 1) {
+      for (const label of labels) {
+        const rect = label.getBoundingClientRect();
+        const y = rect.top+rect.height/2;
+        const proximity = 1-smooth((Math.abs(base-y)-12)/Math.min(96,h*.13));
+        if (!proximity) continue;
+        const dot = parseFloat(getComputedStyle(label,'::before').width)/2;
+        tip.x = mix(rail,rect.left+dot,proximity);
+        tip.y = mix(base,y,proximity);
+        if (proximity>.92) accent = getComputedStyle(label,'::before').backgroundColor;
+        break;
+      }
+      if (end <= base) {
+        const dock = smooth((base-end)/Math.min(145,h*.17));
+        tip.x = mix(rail,link.right,dock);
+        tip.y = end;
+        accent = null;
       }
     }
+    bounds = {rule,bottom:tip.y};
+    if (Math.abs(delta)>2 && now-lastPluck>115) {
+      const power = Math.sign(delta)*Math.min(1,Math.abs(delta)/70)*Math.min(8,margin*.32);
+      pulse('column',tip.y-90,power,now);
+      lastPluck = now;
+    }
+    while (pulses.length && now-pulses[0].now>1350) pulses.shift();
+    function deflect(axis,position) {
+      let offset = 0;
+      // Two damped travelling waves leave the point where the string was struck.
+      for (const p of pulses) {
+        if (axis !== p.axis) continue;
+        const distance = Math.abs(position-p.at);
+        const age = (now-p.now)/1000;
+        const phase = age-distance/950;
+        if (phase>0) offset += p.power*Math.sin(phase*27)*Math.exp(-4.8*phase-distance/160);
+      }
+      return Math.max(-margin*.72,Math.min(margin*.72,offset));
+    }
+    const panel = expertise.getBoundingClientRect();
+    const ink = getComputedStyle(expertise).color;
+    const stroke = ctx.createLinearGradient(0,panel.top,0,panel.bottom);
+    stroke.addColorStop(0,color);
+    stroke.addColorStop(.001,ink);
+    stroke.addColorStop(.999,ink);
+    stroke.addColorStop(1,color);
+    const motion = 1-smooth((now-Math.max(lastScroll,lastPluck))/910);
+    inkThread(ctx,threadPath(rule,rail,tip,deflect),stroke,accent,now/1000,motion,Math.min(1,margin/23));
+    if (pulses.length || motion || reveal<1 || chapters.classList.contains('skim')) schedule();
   }
-  return dots;
+
+  function schedule() { if (!frame) frame = requestAnimationFrame(draw); }
+  function sync() {
+    body.classList.toggle('has-thread',enabled());
+    schedule();
+  }
+  new ResizeObserver(resize).observe(body);
+  new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  window.addEventListener('pointermove',pluck,{passive:true});
+  window.addEventListener('resize',resize);
+  window.addEventListener('scroll',schedule,{passive:true});
+  document.addEventListener('transitionend',event=>{ if(event.propertyName==='scale') schedule(); });
+  reduced.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  document.addEventListener('readingchange',()=>{resize();sync();});
+  document.addEventListener('playback',sync);
+  resize();
+  sync();
 }
 
 let wave;

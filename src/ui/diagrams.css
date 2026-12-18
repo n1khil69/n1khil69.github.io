@@ -32,6 +32,8 @@
 .case-preview svg text { font:500 13px var(--mono); }
 .case-preview svg .is-current { color:var(--accent); }
 .case-preview svg .is-current .face { fill:color-mix(in srgb, currentColor 7%, var(--background)); }
+.case-preview .packet { display:none; pointer-events:none; }
+.case-preview.in-view { --diagram-motion:running; }
 
 .case-preview figcaption {
   grid-area:2 / 1;
@@ -64,12 +66,28 @@
 @media (prefers-reduced-motion:no-preference) {
   body:not(.paused) .case-preview svg [data-part] {
     transition:color .28s ease;
-    animation:draw-in .38s cubic-bezier(.25,.72,.26,1) backwards;
+    animation:draw-in .38s cubic-bezier(.25,.72,.26,1) backwards var(--diagram-motion, paused);
   }
   body:not(.paused) .case-preview svg [data-part="1"] { animation-delay:.05s; }
   body:not(.paused) .case-preview svg [data-part="2"] { animation-delay:.1s; }
-  body:not(.paused) .case-preview svg .routes path {
-    animation:route-in .65s ease-out backwards;
+  body:not(.paused) .case-preview svg .routes > path {
+    animation:route-in .65s ease-out backwards var(--diagram-motion, paused);
+  }
+  body:not(.paused) .case-preview .packet { display:inline; }
+  .case-preview .packet path {
+    stroke:var(--background);
+    stroke-width:9;
+    stroke-dasharray:.5 99.5;
+    animation:pass-signal 3.3s linear var(--phase) infinite var(--diagram-motion, paused);
+  }
+  .case-preview .packet path + path {
+    stroke:var(--signal);
+    stroke-width:6;
+  }
+  @keyframes pass-signal {
+    0% { stroke-dashoffset:0; opacity:0; }
+    8%, 92% { opacity:1; }
+    100% { stroke-dashoffset:-100; opacity:0; }
   }
   @keyframes draw-in {
     from { opacity:0; translate:0 7px; }

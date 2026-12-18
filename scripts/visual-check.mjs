@@ -199,11 +199,27 @@ try {
       });
       await page.screenshot({ path: `${SHOTS}/${name}-top.png`, animations: 'disabled' });
       await checkMobileMenu(page);
+      for (const selector of ['#top .engraving','.skill-reel','.credential-stack','.contact-title .engraving']) {
+        assert.ok(await page.locator(selector).isVisible(), selector + ' is missing');
+      }
+      assert.equal(await page.locator('.identity-print,.credential-print,.contact-globe').count(),0);
+      await page.locator('.skill-reel button').last().click();
+      await page.waitForFunction(()=>document.querySelectorAll('.expertise-item')[4].open);
       const disclosure = page.locator('.expertise-item').nth(1);
       await disclosure.locator('summary').click();
       assert.ok(await disclosure.evaluate(element => element.open), 'expertise disclosure did not expand');
+      await expectText(page,'.skill-reel button[data-slot="0"]','Graph API');
       await noOverflow(page, 'expanded expertise');
       await disclosure.locator('summary').click();
+      await page.locator('.credential-book summary').nth(2).focus();
+      await expectText(page,'.credential-stack [data-layer="0"]','AZ-900');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('.credential-book[open]').count(),1);
+      await page.locator('.credential-stack button').first().focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>document.querySelector('.credential-book').open);
+      await expectText(page,'.credential-stack [data-layer="0"]','Advanced IGA');
+      await noOverflow(page,'expanded credential');
       await checkRemovedPlayground(page);
       assert.equal(await page.locator('.work-row').count(), 3);
       assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
@@ -226,6 +242,8 @@ try {
         const row = page.locator('.work-row').filter({ has: page.locator('#' + slug) });
         await page.waitForFunction(id => document.getElementById(id).parentElement.open, slug);
         assert.equal(await row.locator('.case-steps li').count(), 3);
+        assert.equal(await page.locator('.case-preview .packet').count(),3);
+        assert.ok(await page.locator('.case-preview .packet').first().isHidden(), 'signal moved in reduced motion');
         const caption = page.locator('.case-preview figcaption');
         await page.waitForFunction(company => document.querySelector('.case-preview figcaption')?.textContent.startsWith(company), company);
         if (width === 390) assert.ok(await row.locator('.preview-slot svg').isVisible());
@@ -359,11 +377,18 @@ try {
     await trackPointer(.72);
     const title = page.locator('#heroTitle');
     const start = await title.boundingBox();
+    await page.mouse.move(start.x+start.width*.62, start.y-75);
+    await page.waitForFunction(top=>{
+      const circle = document.querySelector('.glass-lens').getBoundingClientRect();
+      return circle.y + circle.height/2 < top-55;
+    },start.y);
     await page.evaluate(() => window.scrollTo({top:innerHeight*.3,behavior:'instant'}));
     await lens.waitFor({state:'hidden'});
     assert.ok((await title.boundingBox()).width < start.width*.7, 'the heading did not shrink on scroll');
     await page.evaluate(() => window.scrollTo({top:innerHeight,behavior:'instant'}));
     await page.locator('.chapters button').waitFor({state:'visible'});
+    await page.waitForFunction(() => document.querySelector('.case-preview.in-view .packet path')
+      ?.getAnimations().some(animation=>animation.playState === 'running'));
     await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
     await lens.waitFor({state:'visible'});
     for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]) {
@@ -376,6 +401,23 @@ try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#typePlayback').waitFor({ state: 'hidden' });
     await checkStaticLens(page);
+    await page.locator('#themeToggle').click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    const samples = await lens.evaluate(canvas => {
+      const gl = canvas.getContext('webgl2');
+      const pixel = (x,y) => {
+        const rgba = new Uint8Array(4);
+        gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+        return Array.from(rgba);
+      };
+      const x = canvas.width-1, y = canvas.height-1;
+      return { center:pixel(x/2,y/2), edges:[
+        pixel(0,0), pixel(x,0), pixel(0,y), pixel(x,y),
+        pixel(x/2,0), pixel(x/2,y), pixel(0,y/2), pixel(x,y/2)
+      ] };
+    });
+    assert.equal(samples.center[3],255, 'missing glass in dark mode');
+    for (const edge of samples.edges) assert.deepEqual(edge,[0,0,0,0], 'tinted lens canvas edge');
   });
 
   await withPage('reduced-motion', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, async page => {

@@ -96,9 +96,9 @@ use its output or a workflow run to confirm the result.
 - `index.html`: profile content, semantic sections, disclosures, and dialog.
 - `styles.css`: local fonts, shared theme tokens, typography, buttons, motion, and 404 styles.
 - `src/ui/reading.js` and `reading.css`: chapter index, search, résumé view and annotations.
-- `src/art/`: kinetic heading, glass shader, playback and expertise illustration.
+- `src/art/`: typography, glass lens, playback, skill controls and credential cards.
 - `src/ui/project-studies.js` and `diagrams.css`: interactive project drawings.
-- `src/ui/strand.js`: theme transition, scroll path and footer.
+- `src/ui/strand.js`: theme transition and scroll path.
 - `src/main.js`: navigation, themes, and legacy redirects.
 - `src/portfolio.css`: responsive sections and print rules.
 - `src/ui/contact-form.js`: confirmed provider success, retry, and in-form failure recovery.

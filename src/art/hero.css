@@ -19,6 +19,7 @@
 }
 .masthead { container-type:inline-size; position:relative; }
 .wordmark { position:relative; transform-origin:0 0; }
+.engraving { position:absolute; left:0; transform-origin:bottom; pointer-events:none; }
 #heroTitle {
   display:flex;
   align-items:flex-start;
@@ -95,6 +96,6 @@ body.paused #typePlayback::after { width:0; height:0; border:6px solid transpare
   .intro { overflow:visible; }
   .hero-stage { padding:20px 0; min-height:0; gap:16px; }
   #heroTitle { font-size:56px; flex-direction:row; gap:.23em; }
-  .glass-lens,.hero-social,.hero-stage::before { display:none; }
+  .engraving,.glass-lens,.hero-social,.hero-stage::before { display:none; }
   .wordmark,.hero-stage * { transform:none!important; opacity:1!important; clip-path:none!important; }
 }

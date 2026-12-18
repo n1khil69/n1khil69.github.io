@@ -1,0 +1,179 @@
+/* The skills form a single band, with typography set directly on the page. */
+@media screen {
+  #expertise {
+    --background:#1b1c1b;
+    --foreground:#f5f5f2;
+    --muted:#b8bbb7;
+    --line:#464744;
+    --accent:var(--foreground);
+    color:var(--foreground);
+    background:var(--background);
+    border-top:0;
+    box-shadow:0 0 0 100vmax var(--background);
+    clip-path:inset(0 -100vmax);
+    padding-block:clamp(62px,7.5vw,136px);
+  }
+  [data-theme=dark] #expertise { --background:#222321; }
+  #credentials { border-top:0; }
+}
+.skill-reel {
+  position:relative;
+  isolation:isolate;
+  margin:clamp(44px,4vw,74px) 0 0 -.05em;
+  height:3.78em;
+  font-size:clamp(40px,5.5vw,99px);
+  line-height:1;
+  perspective:12em;
+  perspective-origin:0 50%;
+  overflow:clip;
+  mask-image:linear-gradient(to bottom, transparent,black 18% 82%,transparent);
+}
+.skill-reel button {
+  position:absolute;
+  top:50%;
+  left:0;
+  height:1.04em;
+  margin-top:-.52em;
+  white-space:nowrap;
+  font-weight:510;
+  letter-spacing:-.066em;
+  line-height:1;
+  transform-origin:center;
+  transform:rotateX(calc(var(--slot) * -35deg)) translateZ(1.85em);
+  opacity:.47;
+  transition:transform .65s var(--ease), opacity .4s;
+}
+.skill-reel button[data-slot="0"] { opacity:1; }
+.skill-reel button:is([data-slot="-2"],[data-slot="2"]) { opacity:0; pointer-events:none; }
+.skill-reel button.wrap { transition:none; }
+.skill-reel button::after {
+  content:""; display:inline-block; width:.125em; height:.125em;
+  border-radius:50%; background:var(--signal); margin-left:.06em;
+  opacity:0; transition:opacity .32s;
+}
+.skill-reel button[data-slot="0"]::after { opacity:1; }
+.skill-reel button:is(:hover,:focus-visible) { opacity:1; }
+.skill-reel button:focus-visible { outline-offset:-2px; }
+
+/* Layer the qualification names with a separate engraving for each one. */
+.credential-stack {
+  position:relative;
+  container-type:inline-size;
+  isolation:isolate;
+  width:87%;
+  max-width:440px;
+  aspect-ratio:1.38;
+  margin:clamp(38px,3.7vw,66px) auto 12px 2%;
+}
+.credential-stack button[type] {
+  position:absolute;
+  width:89%; aspect-ratio:400/235;
+  bottom:3%; left:1%;
+  text-align:left;
+  transform-origin:bottom right;
+  border-radius:2.6cqw;
+  border:1px solid color-mix(in srgb,var(--foreground) 27%,transparent);
+  overflow:hidden;
+  transition:transform .72s var(--ease),box-shadow .4s,translate .32s var(--ease);
+  background:var(--surface-raised);
+  box-shadow:0 10px 14px -8px #1112;
+}
+.credential-stack button:nth-child(3) {
+  background:color-mix(in srgb, var(--foreground) 82%, var(--background));
+  color:var(--background);
+}
+.credential-stack button:nth-child(2) {
+  background:color-mix(in srgb, var(--foreground) 23%, var(--background));
+}
+.credential-stack button:nth-child(1) {
+  background:linear-gradient(120deg,var(--background),color-mix(in srgb,var(--background) 88%,var(--foreground)));
+}
+.credential-stack button[data-layer="2"] { --fold:-9deg; z-index:0; transform:translate(10%,-26%) rotate(6deg); }
+.credential-stack button[data-layer="1"] { --fold:-4deg; z-index:1; transform:translate(5%,-13%) rotate(2deg); }
+.credential-stack button[data-layer="0"] {
+  --fold:3deg; z-index:2; transform:rotate(-3deg);
+  box-shadow:0 18px 36px -20px #1115, inset 0 0 0 1px #fff3;
+}
+.credential-stack button:hover { translate:0 -1cqw; }
+.credential-stack button:focus-visible { z-index:4; }
+.credential-stack span, .credential-stack b { position:absolute; left:6.2%; }
+.credential-stack span {
+  top:9%; font:500 3.1cqw var(--mono); text-transform:uppercase; letter-spacing:.065em;
+}
+.credential-stack b { top:25%; font-size:9.4cqw; font-weight:530; line-height:1; letter-spacing:-.065em; }
+.credential-stack svg { position:absolute; inset:0; width:100%; height:100%; stroke:currentColor; stroke-width:.76; fill:none; }
+.credential-stack path { opacity:.72; }
+.credential-stack .trace { opacity:1; stroke:var(--signal); stroke-width:1.95; }
+.credential-stack b::after { content:""; display:inline-block; width:.13em; aspect-ratio:1; margin-left:.065em; border-radius:50%; background:var(--signal); }
+
+/* Bring the opening linework back into the final heading. */
+.contact-title {
+  position:relative;
+  container-type:inline-size;
+  margin-bottom:clamp(40px,5vw,100px);
+}
+.contact-title .engraving {
+  top:0!important; left:auto; right:-4%;
+  width:70%!important; height:100%!important;
+  mask-image:linear-gradient(to right,transparent 26%,black 58% 79%,transparent 99%);
+  transform:scaleY(-1); transform-origin:center;
+}
+.contact #contactTitle {
+  position:relative;
+  font:560 11cqw/.95 var(--sans);
+  letter-spacing:-.073em;
+  margin-top:clamp(22px,2.4vw,42px);
+}
+.contact .contact__intro p { margin-top:0; font-size:clamp(21px,1.85vw,32px); line-height:1.32; }
+.contact__intro .text-link::before {
+  content:""; position:absolute; right:-1.2em; width:.84em; height:.84em;
+  background:currentColor;
+  clip-path:polygon(0 90%,74% 16%,14% 16%,14% 3%,97% 3%,97% 86%,84% 86%,84% 26%,10% 100%);
+  transition:translate .3s var(--ease);
+}
+.contact__intro .contact__form-link::before { rotate:45deg; }
+.contact__intro .contact__linkedin { position:relative; }
+.contact__intro .text-link:hover::before { translate:2px -2px; }
+@media(min-width:851px) {
+  :root:not([data-theme=dark]) body:has(.chapter-links [aria-current][href="#expertise"]) .chapters {
+    --background:#1b1c1b;
+    --foreground:#f5f5f2;
+    --line:#464744;
+    --muted:#b8bbb7;
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    /* Scrub the entrance with native scrolling. The regular transform still
+       belongs to the user's current selection. */
+    body:not(.paused) .skill-reel,
+    body:not(.paused) .contact-title .engraving {
+      animation:print-in auto linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 90%;
+    }
+    body:not(.paused) .credential-stack button {
+      animation:fan-in auto linear backwards;
+      animation-timeline:view();
+      animation-range:entry 0% entry 96%;
+    }
+    @keyframes print-in { from { translate:0 24px; opacity:.25; } }
+    @keyframes fan-in { from { rotate:var(--fold); } }
+  }
+}
+@media(max-width:1049px) {
+  .skill-reel { font-size:5.2vw; }
+  .credential-stack { width:92%; }
+}
+@media(max-width:740px) {
+  .expertise .section-heading > p { margin-top:14px; font-size:16px; }
+  .skill-reel { font-size:min(13vw,72px); margin-top:30px; }
+  .credential-stack { width:75%; max-width:330px; margin:26px auto 8px; }
+  .contact #contactTitle { font-size:16.8cqw; }
+  .contact-title { padding-top:12vw; }
+  .contact-title .engraving { height:44%!important; width:86%!important; }
+  .contact .contact__intro p { font-size:20px; }
+}
+@media print {
+  .skill-reel,.credential-stack,.contact-title .engraving { display:none; }
+}

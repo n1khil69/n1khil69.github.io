@@ -1,12 +1,12 @@
 import { initContactForm } from './ui/contact-form.js';
 import { initTypography } from './art/interaction.ts';
-import { initIdentityPrint } from './art/identity-print.ts';
+import { initEditorial } from './art/editorial.ts';
 import { initProjectStudies } from './ui/project-studies.js';
 import { initReading } from './ui/reading.js';
 import { revealTheme, initStrand } from './ui/strand.js';
 
 initReading(initTypography());
-initIdentityPrint();
+initEditorial();
 initStrand();
 initContactForm();
 initProjectStudies(document.getElementById('experience'));

@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { createEngraving } from './engraving';
 
 type Lens = ReturnType<typeof import('./lens').createLens>;
 const clamp = gsap.utils.clamp(0, 1);
@@ -10,7 +11,8 @@ export function initTypography() {
   const mark = stage.querySelector<HTMLElement>('.wordmark')!;
   const title = stage.querySelector('h1')!;
   const [first,last] = title.querySelectorAll('span');
-  const canvas = stage.querySelector('canvas')!;
+  const canvas = stage.querySelector<HTMLCanvasElement>('.glass-lens')!;
+  const engraving = createEngraving(mark);
   const role = stage.querySelector<HTMLElement>('.discipline')!;
   const playback = document.querySelector<HTMLButtonElement>('#typePlayback')!;
   const destination = document.querySelector<HTMLElement>('.chapters button')!;
@@ -52,7 +54,9 @@ export function initTypography() {
   const idleY = () => height * ((stacked ? .47 : .43) + .08*Math.sin(time*.71));
   function draw() {
     const shrink = moving() ? ease(clamp(progress/.32)) : 0;
-    lens?.draw(x,y,vx,vy,radius,aperture.size*(1-shrink));
+    const swell = 1 + .042*Math.sin(time*.83) - .11*vy;
+    engraving.canvas.style.transform = 'scaleY('+swell+')';
+    lens?.draw(x,y,vx,vy,radius,aperture.size*(1-shrink),swell);
   }
 
   // Let the supporting letters fall away before moving the S next to the N.
@@ -67,6 +71,7 @@ export function initTypography() {
     progress = value;
     if (value > 0 && intro.progress() < 1) intro.progress(1);
     const t = moving() ? value : 0;
+    engraving.canvas.style.opacity = String(clamp(1-t*3));
     initials.progress(clamp((t-.35)/.3));
     if (!t || t >= 1) {
       mark.style.transform = last.style.transform = '';
@@ -95,6 +100,11 @@ export function initTypography() {
   }
 
   function tick(_:number, delta:number) {
+    // Stop immediately if the preference changes during a frame or resize.
+    if (reduced.matches) {
+      motionChange();
+      return;
+    }
     const dt = Math.min(65,delta)/1000;
     time += dt;
     const u = 1-Math.exp(-10*dt);
@@ -130,7 +140,8 @@ export function initTypography() {
     x = idleX();
     y = idleY();
     vx = vy = 0;
-    lens?.resize(radius);
+    engraving.resize(width,layout.offsetTop,stacked);
+    lens?.resize(radius,engraving.canvas);
     draw();
     moveTitle(progress);
   }
@@ -140,10 +151,12 @@ export function initTypography() {
     const box = layout.getBoundingClientRect();
     const px = event.clientX-box.left;
     const py = event.clientY-box.top;
-    // Keep the entire glass rim on the page and the bio legible.
+    // Follow the engraving above the type, leaving the role and links clear.
+    const room = Math.max(0,layout.offsetTop - radius);
+    const lift = stacked ? room : room * ease(clamp((px/width-.19)*5));
     pointer = {
       x:gsap.utils.clamp(radius*.66,width-radius*.66,px),
-      y:gsap.utils.clamp(height*.1,height*.9,py),
+      y:gsap.utils.clamp(-lift,height*.9,py),
       at:time
     };
   }
@@ -168,10 +181,10 @@ export function initTypography() {
   reduced.addEventListener('change',motionChange);
   document.addEventListener('visibilitychange',sync);
   new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(layout);
-  new ResizeObserver(resize).observe(layout);
-  new MutationObserver(() => {
-    if (lens && width && height) { lens.resize(radius); draw(); }
-  }).observe(document.documentElement, {attributes:true,attributeFilter:['data-theme']});
+  const observer = new ResizeObserver(resize);
+  observer.observe(layout);
+  observer.observe(stage);
+  new MutationObserver(resize).observe(document.documentElement, {attributes:true,attributeFilter:['data-theme']});
 
   function fallback() {
     lens = undefined;
@@ -179,7 +192,7 @@ export function initTypography() {
   }
   sync();
   canvas.addEventListener('webglcontextlost',fallback);
-  if (canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true})) {
+  if (canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true})) {
     const style = getComputedStyle(title);
     const fontReady = document.fonts.load(style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily);
     Promise.all([import('./lens'), fontReady]).then(([{createLens}]) => {

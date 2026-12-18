@@ -2,6 +2,15 @@
 // to a step in the corresponding case study, in reading order.
 const repeat = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join('');
 
+// Normalize each route to the same travel distance. The wider stroke cuts
+// a narrow gap in the wire bundle so the moving signal stays legible.
+function packet(route, lane) {
+  return `<g class="packet" style="--phase:${-lane * 1.1}s">
+    <path pathLength="100" d="${route}"/>
+    <path pathLength="100" d="${route}"/>
+  </g>`;
+}
+
 function plate(x, y, half, depth, face = '') {
   const h = half / 2;
   return `<g transform="translate(${x} ${y})">
@@ -27,10 +36,14 @@ const iris = radius => repeat(5, i => {
 // PwC — parallel batches pass through a common Terraform configuration.
 function migration() {
   const batches = [40, 104, 168];
-  const routes = batches.map((y, i) => repeat(5, j => {
-    const a = y + j * 2, b = 78 + i * 24 + j * 2;
-    return `<path d="M85 ${a}C138 ${a} 121 ${b} 174 ${b}M261 ${b}H328"/>`;
-  })).join('');
+  const routes = batches.map((y, i) => {
+    const wire = j => {
+      const a = y + j * 2, b = 78 + i * 24 + j * 2;
+      return `M85 ${a}C138 ${a} 121 ${b} 174 ${b}H328`;
+    };
+    // Keep the trace continuous behind the middle stack.
+    return repeat(5, j => `<path d="${wire(j)}"/>`) + packet(wire(2), i);
+  }).join('');
   const applications = batches.map(y => plate(56, y, 36, 8,
     `<path class="solid" d="M-22 0 0-11 22 0 0 11Z"/>${grid(36, 6)}`)).join('');
   const processor = [125, 101, 77].map(y => plate(217, y, 56, 10, grid(56, 8))).join('');
@@ -50,6 +63,7 @@ function migration() {
 
 // Deloitte — the legacy schema, integration layer and review surface.
 function governance() {
+  const columns = ['M126 159V52', 'M210 211V93', 'M294 159V52'];
   const traces = repeat(5, i => {
     const x = 72 - i * 9;
     return `<path d="M${-x} 0L-20 ${(x-20)/2}h40L${x} 0"/>
@@ -64,7 +78,8 @@ function governance() {
       <circle class="solid" cx="${326-i*16}" cy="${148-i*46}" r="2.3"/>
       <text class="solid" x="379" y="${138-i*46}">0${i+1}</text>
     </g>`)}
-    <path class="guides" d="M210 93V211M126 52V159M294 52V159"/>`;
+    <path class="guides" d="${columns.join('')}"/>
+    ${columns.map(packet).join('')}`;
 }
 
 // Wipro — three groups of connector mappings between two interfaces.
@@ -75,11 +90,14 @@ function connectors() {
     <path class="face" d="M51 48l26 -13v41L51 89Z"/>
     ${repeat(5, j => `<path d="M31 ${46+j*6}l14 7M59 ${51+j*6}l12 -6"/>`)}
   </g>`);
-  const bundle = i => repeat(5, j => {
-    const y = 48 + 54*i + j*6;
-    const dest = 48 + 54*[2,0,1][i] + j*6;
-    return `<path d="M65 ${y}C213 ${y} 207 ${dest} 355 ${dest}"/>`;
-  });
+  const bundle = i => {
+    const wire = j => {
+      const y = 48 + 54*i + j*6;
+      const dest = 48 + 54*[2,0,1][i] + j*6;
+      return `M65 ${y}C213 ${y} 207 ${dest} 355 ${dest}`;
+    };
+    return repeat(5, j => `<path d="${wire(j)}"/>`) + packet(wire(2), i);
+  };
   return `<path class="guides" d="M51 10V210M369 10V210M210 10V210M12 60H408M12 114H408M12 168H408"/>
     <g data-part="0">${bank}</g>
     <g data-part="2" transform="translate(420 0) scale(-1 1)">${bank}</g>
@@ -103,11 +121,32 @@ function makePreview(goToStep) {
   controls.setAttribute('role', 'group');
   const caption = document.createElement('figcaption');
   figure.append(svg, controls, caption);
+  let inView = false;
+  function syncMotion() {
+    figure.classList.toggle('in-view', inView && !document.hidden);
+  }
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncMotion();
+  }).observe(figure);
+  document.addEventListener('visibilitychange', syncMotion);
+
   let previous, previousStage, previousOpen;
+  function highlight(stage) {
+    for (const group of svg.querySelectorAll('[data-part]')) {
+      group.classList.toggle('is-current', Number(group.dataset.part) === stage);
+    }
+  }
   const buttons = Array.from({length:3}, (_, i) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = '0' + (i + 1);
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') highlight(i);
+    });
+    button.addEventListener('pointerleave', () => highlight(previousStage));
+    button.addEventListener('focus', () => highlight(i));
+    button.addEventListener('blur', () => highlight(previousStage));
     button.addEventListener('click', () => goToStep(previous, i));
     controls.append(button);
     return button;
@@ -126,9 +165,7 @@ function makePreview(goToStep) {
         button.title = steps[i].querySelector('h3').textContent;
       });
     }
-    for (const group of svg.querySelectorAll('[data-part]')) {
-      group.classList.toggle('is-current', Number(group.dataset.part) === stage && row.open);
-    }
+    highlight(stage);
     buttons.forEach((button, i) => {
       if (i === stage && row.open) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
@@ -227,6 +264,15 @@ export function initProjectStudies(section) {
       {transform:'none', opacity:1, transformOrigin:'left'}
     ], {duration:420, easing:'cubic-bezier(.22,.75,.18,1)'});
   }
+  function previewOn(trigger, row) {
+    trigger.addEventListener('pointerenter', () => { if (hover.matches) { hovered = row; schedule(); } });
+    trigger.addEventListener('pointerleave', () => { hovered = null; schedule(); });
+    trigger.addEventListener('focus', () => { focused = row; schedule(); });
+    trigger.addEventListener('blur', () => { focused = null; schedule(); });
+  }
+  for (const stop of stops) {
+    previewOn(stop, document.getElementById(stop.hash.slice(1)).parentElement);
+  }
   document.addEventListener('click', event => {
     const link = event.target.closest('.career-timeline a, .next-study, .skill-links a, .resume-roles a, .results a');
     if (!link || !document.getElementById(link.hash.slice(1))?.matches('.role-detail')) return;
@@ -253,10 +299,7 @@ export function initProjectStudies(section) {
       if (to.top < 0 || to.bottom > innerHeight * .65) row.scrollIntoView({behavior:'instant', block:'start'});
       transitionTitle(row, from);
     });
-    summary.addEventListener('pointerenter', () => { if (hover.matches) { hovered = row; schedule(); } });
-    summary.addEventListener('pointerleave', () => { hovered = null; schedule(); });
-    summary.addEventListener('focus', () => { focused = row; schedule(); });
-    summary.addEventListener('blur', () => { focused = null; schedule(); });
+    previewOn(summary, row);
     row.addEventListener('toggle', () => { syncTimeline(); schedule(); });
   }
   window.addEventListener('hashchange', () => openLinkedStudy());

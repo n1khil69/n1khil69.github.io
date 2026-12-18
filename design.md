@@ -3,11 +3,14 @@
 ## Visual direction
 
 Nikhil's name stretches across warm, subtly textured paper. A glass lens
-refracts the letters as it follows the pointer. The name condenses to the NS
+refracts both the letters and the fine linework above them as it follows
+the pointer. The name condenses to the NS
 initials in the chapter index as the reader scrolls. Orange
-marks the current stage in each project drawing and the selected area of
-expertise. A line in the margin ends at the contact link. The footer assembles
-the NS initials from the same outline as the header.
+marks the current stage in each project drawing. A rotating list of terms
+and a stack of engraved cards open the corresponding skill or credential.
+The line above “Scroll to explore” turns down the margin as the page
+scrolls. It ripples when the pointer crosses it, follows each section
+marker and ends at the contact link beside the closing headline.
 Motion can be paused and respects the reduced-motion preference.
 
 ## Active architecture
@@ -21,11 +24,12 @@ Three.js chunk. Semantic HTML provides the content and native scrolling.
 | `src/main.js` | Navigation dialog, theme preference, and legacy bookmark redirects |
 | `src/portfolio.css` | Page layout, responsive sections, typography, and print rules |
 | `src/ui/reading.js` | Search, chapter links, annotations, skills and résumé view |
-| `src/ui/strand.js` | Margin line, footer signature and theme transition mask |
+| `src/ui/strand.js` | Margin line and theme transition mask |
 | `src/art/hero.css` | Responsive type, paper grain, social links and motion controls |
+| `src/art/engraving.ts` | Curved lines shared by the hero and the lens texture |
 | `src/art/lens.ts` | Heading texture, glass refraction, dispersion and reflections |
 | `src/art/interaction.ts` | GSAP type reveal, scroll transition, pointer tracking and playback |
-| `src/art/identity-print.ts` | Procedural line drawing for the expertise section |
+| `src/art/editorial.ts` and `editorial.css` | Skill selection, credential cards and closing typography |
 | `src/ui/project-studies.js` | Project history, stage navigation and interactive SVG diagrams |
 | `scripts/make-og.mjs` | Generates the share card and app icons |
 | `src/ui/contact-form.js` | Contact submission, verified provider success, failure/retry, and in-form failure recovery |
@@ -45,7 +49,7 @@ links preserve ordinary browser navigation.
 Older playground bookmarks redirect to About.
 
 The WebGL drawing buffer covers the lens and its shadow and is capped at
-1,100 pixels per side. A texture of the lettering is refreshed on layout
+1,100 pixels per side. A texture of the lettering and engraving is refreshed on layout
 and theme changes. Continuous rendering stops when the heading leaves the
 viewport, while the tab is hidden, on pause and in reduced motion mode.
 The HTML heading remains readable without JavaScript or WebGL 2.
