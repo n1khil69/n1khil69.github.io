@@ -222,6 +222,23 @@ try {
       await noOverflow(page,'expanded credential');
       await checkRemovedPlayground(page);
       assert.equal(await page.locator('.work-row').count(), 3);
+      assert.equal(await page.locator('.work-cover:visible').count(), 3);
+      await page.locator('[data-layout=index]').click();
+      assert.equal(await page.locator('[data-layout=index]').getAttribute('aria-pressed'),'true');
+      await noOverflow(page, 'project index');
+      if (width <= 740) {
+        await page.waitForFunction(() => [...document.querySelectorAll('.work-cover')].every(link =>
+          link.querySelector('.cover-company').getBoundingClientRect().bottom <=
+          link.querySelector('strong').getBoundingClientRect().top));
+      }
+      await page.locator('.work-cover').nth(1).focus();
+      await page.keyboard.press('Enter');
+      assert.ok(await page.locator('#deloitte-governance').isVisible());
+      await page.keyboard.press('Escape');
+      assert.ok(await focused(page,'.work-cover[href="#deloitte-governance"]'));
+      assert.equal(await page.locator('#experience').getAttribute('data-view'),'index');
+      await page.locator('[data-layout=gallery]').click();
+      await noOverflow(page,'project gallery');
       assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
       await page.locator('#themeToggle').click();
       await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
@@ -237,6 +254,11 @@ try {
 
   for (const width of [390, 1280]) {
     await withPage('project-studies-' + width, { viewport: { width, height: 800 }, reducedMotion: 'reduce' }, async page => {
+      await page.locator('.work-cover[href="#pwc-migration"]').click();
+      await page.locator('.all-projects').click();
+      assert.ok(await page.locator('.work-covers').isVisible());
+      await page.goBack();
+      await page.locator('#pwc-migration').waitFor({state:'visible'});
       for (const [slug, company] of [['wipro-connectors','Wipro'], ['deloitte-governance','Deloitte'], ['pwc-migration','PwC']]) {
         await page.goto(new URL('#' + slug, BASE).href);
         const row = page.locator('.work-row').filter({ has: page.locator('#' + slug) });
@@ -255,7 +277,7 @@ try {
         assert.equal(await caption.textContent(), company + ' / ' + label);
       }
       if (width === 1280) {
-        const deloitte = page.locator('[data-company="Deloitte"] > summary');
+        const deloitte = page.locator('.career-timeline a[href="#deloitte-governance"]');
         await deloitte.hover();
         await page.waitForFunction(() => document.querySelector('.case-preview figcaption').textContent.startsWith('Deloitte'));
         await page.mouse.move(0, 0);
@@ -370,6 +392,21 @@ try {
     await trackPointer(.28);
     await trackPointer(.72);
     await page.screenshot({path:`${SHOTS}/lens-pointer.png`});
+    const pin = page.locator('.lens-pin');
+    await page.mouse.click(...await lens.evaluate(canvas => {
+      const rect = canvas.getBoundingClientRect();
+      return [rect.x + rect.width/2, rect.y + rect.height/2];
+    }));
+    assert.equal(await pin.getAttribute('aria-pressed'),'true');
+    const fixed = await lens.boundingBox();
+    await page.mouse.move(200,400);
+    await page.waitForTimeout(250);
+    const held = await lens.boundingBox();
+    // The entrance can still change the radius while the center is pinned.
+    assert.ok(Math.hypot(held.x+held.width/2-fixed.x-fixed.width/2,
+      held.y+held.height/2-fixed.y-fixed.height/2)<.5,'pinned lens moved');
+    await page.keyboard.press('Escape');
+    assert.equal(await pin.getAttribute('aria-pressed'),'false');
     await page.getByRole('button', { name: 'Pause motion' }).click();
     await checkStaticLens(page);
     await page.getByRole('button', { name: 'Play motion' }).click();
@@ -387,8 +424,10 @@ try {
     assert.ok((await title.boundingBox()).width < start.width*.7, 'the heading did not shrink on scroll');
     await page.evaluate(() => window.scrollTo({top:innerHeight,behavior:'instant'}));
     await page.locator('.chapters button').waitFor({state:'visible'});
+    await page.locator('.work-cover[href="#pwc-migration"]').click();
     await page.waitForFunction(() => document.querySelector('.case-preview.in-view .packet path')
       ?.getAnimations().some(animation=>animation.playState === 'running'));
+    await page.locator('.all-projects').click();
     await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
     await lens.waitFor({state:'visible'});
     for (const viewport of [{width:390,height:844},{width:768,height:1024},{width:1280,height:800}]) {

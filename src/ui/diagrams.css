@@ -30,6 +30,9 @@
 .case-preview svg .fine { stroke-width:.8; }
 .case-preview svg .solid { fill:currentColor; stroke:none; }
 .case-preview svg text { font:500 13px var(--mono); }
+.case-preview svg [data-part] { cursor:pointer; touch-action:manipulation; user-select:none; }
+.case-preview svg :is(.guides,.routes:not([data-part]),.overpass) { pointer-events:none; }
+.case-preview svg .wire-hit { stroke:transparent; stroke-width:12; pointer-events:stroke; }
 .case-preview svg .is-current { color:var(--accent); }
 .case-preview svg .is-current .face { fill:color-mix(in srgb, currentColor 7%, var(--background)); }
 .case-preview .packet { display:none; pointer-events:none; }
@@ -44,33 +47,39 @@
 
 .drawing-steps { grid-area:2 / 2; display:flex; }
 .drawing-steps button {
-  min-width:40px;
+  position:relative;
+  min-width:44px;
   min-height:44px;
   background:none;
   border:0;
   padding:0;
   color:var(--muted);
   font:500 12px var(--mono);
-  text-decoration:underline;
-  text-decoration-color:var(--line);
-  text-underline-offset:7px;
 }
-.drawing-steps button:is(:hover,:focus-visible,[aria-current]) {
-  color:var(--foreground);
-  text-decoration-color:var(--accent);
-  text-decoration-thickness:2px;
+.drawing-steps button::after {
+  content:"";
+  position:absolute;
+  inset:auto 10px 7px;
+  height:2px;
+  background:var(--line);
+  scale:.5 1;
 }
+.drawing-steps button.is-current { color:var(--foreground); }
+.drawing-steps button.is-current::after { background:var(--signal); scale:1; }
 .drawing-steps button:focus-visible { outline-offset:-3px; }
 .case-steps li[data-reading] { border-top-color:var(--accent); }
 
 @media (prefers-reduced-motion:no-preference) {
+  body:not(.paused) .drawing-steps button::after {
+    transition:scale .2s ease-out, background-color .2s ease-out;
+  }
   body:not(.paused) .case-preview svg [data-part] {
     transition:color .28s ease;
     animation:draw-in .38s cubic-bezier(.25,.72,.26,1) backwards var(--diagram-motion, paused);
   }
   body:not(.paused) .case-preview svg [data-part="1"] { animation-delay:.05s; }
   body:not(.paused) .case-preview svg [data-part="2"] { animation-delay:.1s; }
-  body:not(.paused) .case-preview svg .routes > path {
+  body:not(.paused) .case-preview svg .routes > path:not(.wire-hit) {
     animation:route-in .65s ease-out backwards var(--diagram-motion, paused);
   }
   body:not(.paused) .case-preview .packet { display:inline; }

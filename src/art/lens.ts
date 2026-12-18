@@ -16,6 +16,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 paper;
   uniform float radius;
   uniform float dark;
+  uniform float zoom;
 
   float band(float x, float at, float width) {
     float t = (x-at)/width;
@@ -53,6 +54,7 @@ const fragmentShader = /* glsl */ `
     float r2 = r*r;
     float edge = r2*r2*r2;
     float focus = .86 - .024*r2 + .132*edge;
+    focus -= .19 * zoom * (1. - edge);
     focus += .028*bevel - .105*band(r,.943,.025);
     vec2 samplePos = q * focus;
     vec3 glass = page(samplePos);
@@ -106,7 +108,8 @@ export function createLens(canvas:HTMLCanvasElement, title:HTMLElement) {
     swell:{value:1},
     radius:{value:0},
     paper:{value:new Vector3()},
-    dark:{value:0}
+    dark:{value:0},
+    zoom:{value:0}
   };
   const material = new ShaderMaterial({
     uniforms,
@@ -167,7 +170,8 @@ export function createLens(canvas:HTMLCanvasElement, title:HTMLElement) {
     canvas.style.width = canvas.style.height = radius*3+'px';
   }
 
-  function draw(x:number,y:number,vx:number,vy:number,radius:number,amount:number,swell:number) {
+  function draw(x:number,y:number,vx:number,vy:number,radius:number,amount:number,swell:number,zoom:number) {
+    uniforms.zoom.value = zoom;
     uniforms.swell.value = swell;
     uniforms.center.value.set(x,y);
     uniforms.velocity.value.set(vx,vy);

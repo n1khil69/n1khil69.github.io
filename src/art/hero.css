@@ -40,6 +40,15 @@
   position:absolute; left:0; top:0;
   pointer-events:none; will-change:transform;
 }
+.lens-pin {
+  position:absolute; left:0; top:0;
+  clip-path:circle(33.33%); cursor:zoom-in;
+}
+.lens-pin[aria-pressed=true] { cursor:zoom-out; }
+.lens-pin:focus-visible::before {
+  content:""; position:absolute; inset:18%; border-radius:50%;
+  border:2px solid var(--signal);
+}
 .hero-details,.hero-social,.hero-social a,#typePlayback {
   display:flex; align-items:center;
 }
@@ -96,6 +105,6 @@ body.paused #typePlayback::after { width:0; height:0; border:6px solid transpare
   .intro { overflow:visible; }
   .hero-stage { padding:20px 0; min-height:0; gap:16px; }
   #heroTitle { font-size:56px; flex-direction:row; gap:.23em; }
-  .engraving,.glass-lens,.hero-social,.hero-stage::before { display:none; }
+  .engraving,.glass-lens,.lens-pin,.hero-social,.hero-stage::before { display:none; }
   .wordmark,.hero-stage * { transform:none!important; opacity:1!important; clip-path:none!important; }
 }

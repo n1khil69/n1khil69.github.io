@@ -4,7 +4,7 @@
 
 Nikhil's name stretches across warm, subtly textured paper. A glass lens
 refracts both the letters and the fine linework above them as it follows
-the pointer. The name condenses to the NS
+the pointer. The lens can lock in place for a closer look. The name condenses to the NS
 initials in the chapter index as the reader scrolls. Orange
 marks the current stage in each project drawing. A rotating list of terms
 and a stack of engraved cards open the corresponding skill or credential.
@@ -30,6 +30,8 @@ Three.js chunk. Semantic HTML provides the content and native scrolling.
 | `src/art/lens.ts` | Heading texture, glass refraction, dispersion and reflections |
 | `src/art/interaction.ts` | GSAP type reveal, scroll transition, pointer tracking and playback |
 | `src/art/editorial.ts` and `editorial.css` | Skill selection, credential cards and closing typography |
+| `src/art/covers.ts` and `layers.ts` | Pointer-responsive drawings of migration, governance and connections |
+| `src/ui/gallery.js` and `src/art/work.css` | Illustrated gallery, compact index and case study layouts |
 | `src/ui/project-studies.js` | Project history, stage navigation and interactive SVG diagrams |
 | `scripts/make-og.mjs` | Generates the share card and app icons |
 | `src/ui/contact-form.js` | Contact submission, verified provider success, failure/retry, and in-form failure recovery |

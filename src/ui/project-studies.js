@@ -1,3 +1,5 @@
+import { initGallery } from './gallery';
+
 // The three drawings share a 420 × 220 drafting grid. Each group is bound
 // to a step in the corresponding case study, in reading order.
 const repeat = (count, draw) => Array.from({length: count}, (_, i) => draw(i)).join('');
@@ -131,33 +133,70 @@ function makePreview(goToStep) {
   }).observe(figure);
   document.addEventListener('visibilitychange', syncMotion);
 
-  let previous, previousStage, previousOpen;
-  function highlight(stage) {
+  let previous, previousStage, previousOpen, pointed, focused;
+  let captions;
+  function highlight() {
+    const stage = pointed ?? focused ?? previousStage;
+    caption.textContent = captions[stage];
     for (const group of svg.querySelectorAll('[data-part]')) {
       group.classList.toggle('is-current', Number(group.dataset.part) === stage);
     }
+    buttons.forEach((button, i) => button.classList.toggle('is-current', i === stage));
+  }
+  function bindStep(element, i) {
+    // A diagram can scroll into place under a stationary pointer.
+    element.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' || pointed === i) return;
+      pointed = i;
+      highlight();
+    });
+    function leave() {
+      pointed = undefined;
+      highlight();
+    }
+    element.addEventListener('pointerleave', leave);
+    element.addEventListener('pointercancel', leave);
+    element.addEventListener('click', () => goToStep(previous, i));
   }
   const buttons = Array.from({length:3}, (_, i) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = '0' + (i + 1);
-    button.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch') highlight(i);
+    bindStep(button, i);
+    button.addEventListener('focus', () => {
+      if (!button.matches(':focus-visible')) return;
+      pointed = undefined;
+      focused = i;
+      highlight();
     });
-    button.addEventListener('pointerleave', () => highlight(previousStage));
-    button.addEventListener('focus', () => highlight(i));
-    button.addEventListener('blur', () => highlight(previousStage));
-    button.addEventListener('click', () => goToStep(previous, i));
+    button.addEventListener('blur', () => {
+      focused = undefined;
+      highlight();
+    });
     controls.append(button);
     return button;
   });
 
   function show(row, stage, steps) {
     if (row === previous && stage === previousStage && row.open === previousOpen) return;
+    // Let the reading position take over once navigation has scrolled.
+    pointed = focused = undefined;
     if (row !== previous) {
+      captions = steps.map(step => row.dataset.company + ' / ' + step.dataset.stage);
       // Only local drawing functions supply SVG markup.
       svg.innerHTML = `<path class="guides" d="M8 14h12m-6-6v12M400 14h12m-6-6v12M8 206h12m-6-6v12M400 206h12m-6-6v12"/>
         ${drawings[row.dataset.shape]()}`;
+      for (const group of svg.querySelectorAll('[data-part]')) {
+        // Widen thin callouts and connector bundles without changing the drawing.
+        const wires = group.querySelectorAll(':scope > path:not(.overpass)');
+        if (wires.length) {
+          const hit = document.createElementNS(svg.namespaceURI, 'path');
+          hit.setAttribute('class', 'wire-hit');
+          hit.setAttribute('d', [...wires].map(wire => wire.getAttribute('d')).join(' '));
+          group.prepend(hit);
+        }
+        bindStep(group, Number(group.dataset.part));
+      }
       controls.setAttribute('aria-label', row.dataset.company + ' project steps');
       buttons.forEach((button, i) => {
         button.setAttribute('aria-controls', steps[i].id);
@@ -165,15 +204,14 @@ function makePreview(goToStep) {
         button.title = steps[i].querySelector('h3').textContent;
       });
     }
-    highlight(stage);
     buttons.forEach((button, i) => {
       if (i === stage && row.open) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
-    caption.textContent = row.dataset.company + ' / ' + steps[stage].dataset.stage;
     previous = row;
     previousStage = stage;
     previousOpen = row.open;
+    highlight();
   }
   return {figure, show};
 }
@@ -186,6 +224,7 @@ export function initProjectStudies(section) {
   const hover = matchMedia('(hover:hover)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => reduced.matches || document.body.classList.contains('paused');
+  const gallery = initGallery(section, rows, still);
   const preview = makePreview(goToStep);
   const stepsByRow = new Map();
   let hovered, focused, activeStep, frame = 0;
@@ -197,16 +236,11 @@ export function initProjectStudies(section) {
     return Math.max(innerHeight * .28, mobile.matches ? stickyTop + host.offsetHeight + 20 : 0);
   }
 
-  function selectProject(row) {
-    const hash = '#' + row.querySelector('.role-detail').id;
-    if (location.hash !== hash) history.pushState(null, '', hash);
-    row.open = true;
-    hovered = focused = null;
-    syncTimeline();
-  }
-
   function goToStep(row, i) {
-    selectProject(row);
+    if (!row.open) {
+      history.pushState(null, '', '#' + row.querySelector('.role-detail').id);
+      openLinkedStudy();
+    }
     const target = stepsByRow.get(row)[i];
     const top = target.getBoundingClientRect().top - readingLine(preview.figure.parentElement) + 2;
     window.scrollBy({top, behavior:still() ? 'instant' : 'smooth'});
@@ -215,6 +249,7 @@ export function initProjectStudies(section) {
 
   function render() {
     frame = 0;
+    if (section.dataset.view !== 'study') return;
     const opened = rows.find(row => row.open);
     const row = mobile.matches ? opened : hovered || focused || opened || rows[0];
     if (!row) { preview.figure.remove(); return; }
@@ -245,14 +280,32 @@ export function initProjectStudies(section) {
   }
   function openLinkedStudy(moveFocus = false, from) {
     const target = document.getElementById(location.hash.slice(1));
-    if (!target?.matches('.work-row > .role-detail')) return;
+    if (!target?.matches('.work-row > .role-detail')) {
+      if (!location.hash || target === section) gallery.overview();
+      return;
+    }
+    gallery.show(target.parentElement);
     target.parentElement.open = true;
     hovered = focused = null;
     if (moveFocus) target.parentElement.querySelector(':scope > summary').focus({preventScroll:true});
-    target.parentElement.scrollIntoView({behavior:'instant', block:'start'});
+    section.querySelector('.work-heading').scrollIntoView({behavior:'instant', block:'start'});
     if (from) transitionTitle(target.parentElement, from);
     syncTimeline();
     schedule();
+  }
+  // The selected print becomes its technical drawing. History, keyboard
+  // navigation and deep links open immediately without a visual transition.
+  function enterFromCover(link) {
+    link.classList.add('opening');
+    const transition = document.startViewTransition(() => {
+      openLinkedStudy(true);
+      render();
+      section.classList.add('opening');
+    });
+    transition.finished.finally(() => {
+      section.classList.remove('opening');
+      link.classList.remove('opening');
+    });
   }
   function transitionTitle(row, from) {
     if (still()) return;
@@ -274,11 +327,15 @@ export function initProjectStudies(section) {
     previewOn(stop, document.getElementById(stop.hash.slice(1)).parentElement);
   }
   document.addEventListener('click', event => {
-    const link = event.target.closest('.career-timeline a, .next-study, .skill-links a, .resume-roles a, .results a');
+    const link = event.target.closest('.work-cover, .career-timeline a, .next-study, .skill-links a, .resume-roles a, .results a');
     if (!link || !document.getElementById(link.hash.slice(1))?.matches('.role-detail')) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    if (link.matches('.work-cover') && event.detail && document.startViewTransition && !still()) {
+      enterFromCover(link);
+      return;
+    }
     openLinkedStudy(true, link.getBoundingClientRect());
   });
   for (const row of rows) {
@@ -288,18 +345,9 @@ export function initProjectStudies(section) {
     stepsByRow.set(row, steps);
     steps.forEach((step, i) => { step.id ||= id + '-step-' + (i + 1); });
     summary.addEventListener('click', event => {
-      if (row.open) {
-        if (location.hash === '#' + id) history.replaceState(null, '', '#experience');
-        return;
-      }
       event.preventDefault();
-      const from = summary.getBoundingClientRect();
-      selectProject(row);
-      const to = summary.getBoundingClientRect();
-      if (to.top < 0 || to.bottom > innerHeight * .65) row.scrollIntoView({behavior:'instant', block:'start'});
-      transitionTitle(row, from);
+      gallery.close();
     });
-    previewOn(summary, row);
     row.addEventListener('toggle', () => { syncTimeline(); schedule(); });
   }
   window.addEventListener('hashchange', () => openLinkedStudy());

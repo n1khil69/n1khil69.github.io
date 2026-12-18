@@ -12,6 +12,13 @@ export function initTypography() {
   const title = stage.querySelector('h1')!;
   const [first,last] = title.querySelectorAll('span');
   const canvas = stage.querySelector<HTMLCanvasElement>('.glass-lens')!;
+  const pin = document.createElement('button');
+  pin.type = 'button';
+  pin.hidden = true;
+  pin.className = 'lens-pin';
+  pin.setAttribute('aria-label','Pin and magnify the lens');
+  pin.setAttribute('aria-pressed','false');
+  canvas.after(pin);
   const engraving = createEngraving(mark);
   const role = stage.querySelector<HTMLElement>('.discipline')!;
   const playback = document.querySelector<HTMLButtonElement>('#typePlayback')!;
@@ -48,7 +55,8 @@ export function initTypography() {
 
   let lens:Lens | undefined;
   let x = 0, y = 0, width = 0, height = 0, radius = 0;
-  let vx = 0, vy = 0, time = 0, progress = 0;
+  let vx = 0, vy = 0, time = 0, progress = 0, zoom = 0;
+  let pinned = false;
   let pointer:{x:number;y:number;at:number} | undefined;
   const idleX = () => width * ((stacked ? .605 : .69) + .027*Math.sin(time*.61));
   const idleY = () => height * ((stacked ? .47 : .43) + .08*Math.sin(time*.71));
@@ -56,7 +64,8 @@ export function initTypography() {
     const shrink = moving() ? ease(clamp(progress/.32)) : 0;
     const swell = 1 + .042*Math.sin(time*.83) - .11*vy;
     engraving.canvas.style.transform = 'scaleY('+swell+')';
-    lens?.draw(x,y,vx,vy,radius,aperture.size*(1-shrink),swell);
+    lens?.draw(x,y,vx,vy,radius,aperture.size*(1-shrink),swell,zoom);
+    pin.style.transform = canvas.style.transform;
   }
 
   // Let the supporting letters fall away before moving the S next to the N.
@@ -108,9 +117,10 @@ export function initTypography() {
     const dt = Math.min(65,delta)/1000;
     time += dt;
     const u = 1-Math.exp(-10*dt);
+    zoom += (Number(pinned)-zoom)*u;
     const drift = pointer ? ease(clamp((time-pointer.at-1.2)/2))*radius*.06 : 0;
-    const dx = (pointer?.x ?? idleX()) + drift*Math.sin(time) - x;
-    const dy = (pointer?.y ?? idleY()) + drift*Math.cos(time*.8) - y;
+    const dx = pinned ? 0 : (pointer?.x ?? idleX()) + drift*Math.sin(time) - x;
+    const dy = pinned ? 0 : (pointer?.y ?? idleY()) + drift*Math.cos(time*.8) - y;
     const limit = Math.max(radius,Math.hypot(dx,dy));
     vx += (dx/limit-vx)*u;
     vy += (dy/limit-vy)*u;
@@ -125,6 +135,8 @@ export function initTypography() {
     playback.textContent = paused ? 'Play motion' : 'Pause motion';
     if (!moving()) intro.progress(1);
     canvas.hidden = !lens || (moving() && progress > .32);
+    pin.hidden = canvas.hidden || !moving();
+    if (pin.hidden) unpin();
     if (canvas.hidden || !inView || document.hidden) return;
     if (moving()) gsap.ticker.add(tick);
     else draw();
@@ -142,6 +154,7 @@ export function initTypography() {
     vx = vy = 0;
     engraving.resize(width,layout.offsetTop,stacked);
     lens?.resize(radius,engraving.canvas);
+    pin.style.width = pin.style.height = canvas.style.width;
     draw();
     moveTitle(progress);
   }
@@ -161,6 +174,19 @@ export function initTypography() {
     };
   }
   function release() { pointer = undefined; }
+  function unpin() {
+    pinned = false;
+    if (pin.hidden) zoom = 0;
+    pin.setAttribute('aria-pressed','false');
+  }
+  pin.onclick = () => {
+    if (pinned) return unpin();
+    pinned = true;
+    pin.setAttribute('aria-pressed','true');
+  };
+  window.addEventListener('keydown', event => {
+    if (pinned && event.key === 'Escape') unpin();
+  });
   stage.addEventListener('pointermove',point);
   stage.addEventListener('pointerdown',point);
   stage.addEventListener('pointerleave',release);

@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="/src/portfolio.css">
 <link rel="stylesheet" href="/src/ui/reading.css">
 <link rel="stylesheet" href="/src/ui/diagrams.css">
+<link rel="stylesheet" href="/src/art/work.css">
 <script>
 try {
   if (localStorage.getItem('portfolio-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
@@ -154,7 +155,21 @@ try {
   </section>
 
   <section class="editorial-section experience" id="experience" aria-labelledby="experienceTitle">
-    <div class="section-heading"><small class="section-no">01 / Experience</small><h2 id="experienceTitle">Selected work</h2><nav class="career-timeline" aria-label="Career timeline">
+    <header class="work-heading section-heading">
+      <small class="section-no">01 / Experience</small>
+      <h2 id="experienceTitle">Selected work</h2>
+      <div class="work-views enhanced" role="group" aria-label="Project layout">
+        <button type="button" data-layout="gallery" aria-pressed="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>Gallery
+        </button>
+        <button type="button" data-layout="index" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z"/></svg>Index
+        </button>
+      </div>
+      <a class="all-projects enhanced" href="#experience"><span aria-hidden="true">←</span> All projects</a>
+    </header>
+    <div class="study-aside">
+      <nav class="career-timeline" aria-label="Career timeline">
         <a href="#wipro-connectors"><time datetime="2021-12">2021</time>Wipro</a>
         <a href="#deloitte-governance"><time datetime="2024-05">2024</time>Deloitte</a>
         <a href="#pwc-migration"><time datetime="2026-06">2026</time>PwC</a>
@@ -168,8 +183,8 @@ try {
         <div class="role-detail" id="pwc-migration">
           <div class="preview-slot"></div>
           <ol class="case-steps">
-            <li data-stage="Applications"><h3>Moving applications in bulk</h3><p>I lead Saviynt Enterprise Identity Cloud (EIC) implementations for clients in specialty chemicals and food and beverage. Both needed to move applications into EIC in batches.</p></li>
-            <li data-stage="Terraform"><h3>Standardizing migrations with Terraform</h3><p>I designed the EIC architecture and built Terraform utilities so the team could reuse the same onboarding process across applications.</p></li>
+            <li data-stage="Applications"><h3>Planning the move to Saviynt</h3><p>I lead Saviynt Enterprise Identity Cloud (EIC) implementations for clients in specialty chemicals and food and beverage. Both needed a way to onboard applications in batches.</p></li>
+            <li data-stage="Terraform"><h3>Building a reusable process</h3><p>I designed the EIC architecture and built Terraform utilities that let the team reuse one onboarding process across applications.</p></li>
             <li data-stage="Cutover"><h3>From testing to cutover</h3><p>I coordinated each migration from requirements gathering through user acceptance testing and the switch to production.</p></li>
           </ol>
           <details class="technical-details">

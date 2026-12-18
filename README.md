@@ -3,7 +3,7 @@
 Personal portfolio of Nikhil Sharma, Senior Associate, Identity and Access Management at PwC
 Acceleration Center India and Saviynt Certified Advanced IGA Professional.
 
-The profile includes a chronological work history, expertise, credentials, and a contact form.
+The profile includes an illustrated project gallery, a compact work index, expertise, credentials, and a contact form.
 
 ## Develop
 
@@ -26,13 +26,16 @@ licenses are in `public/fonts/`.
 
 ## Interactions
 
-- Move a pointer or touch the name to guide the lens. The glass drifts gently
-  when left alone. Pause motion or use reduced motion for a still view.
+- Move a pointer or touch the name to guide the lens. Click or tap the glass to
+  pin it and increase magnification. Click again or press Escape to release it.
+  Pause motion or use reduced motion for a still view.
 - Scroll to watch the name shrink into the NS mark in the navigation.
 - Scroll to reveal the chapter index. Fast scrolling briefly expands
   the index. Select the NS mark to search, or use Ctrl+K or Command+K anywhere.
 - Search by project, skill or employer. Arrow keys and Enter navigate results.
-- Open a project and select a numbered stage in its diagram to jump to that step.
+- Switch between Gallery and Index to browse the projects. Select a project
+  to open its case study. All projects or Escape returns to the same view.
+- Select a diagram component or a numbered control to jump to its matching step.
   Toggle annotations or follow a skill link to related work.
 - Select Résumé for a concise profile and a downloadable one-page PDF.
   Keep `public/Nikhil-Sharma.pdf` up to date when changing the profile.
